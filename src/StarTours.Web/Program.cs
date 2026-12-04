@@ -36,6 +36,8 @@ builder.Services.AddScoped<NavigationService>();
 builder.Services.AddScoped<TradingService>();
 builder.Services.AddScoped<ShipyardService>();
 builder.Services.AddScoped<ShipSettingsService>();
+builder.Services.AddScoped<FleetService>();
+builder.Services.AddHostedService<RaiderService>();
 builder.Services.AddScoped<ProgressionService>();
 builder.Services.AddSingleton<ITradeOfferCodec, ProtectedTradeOfferCodec>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
@@ -91,6 +93,13 @@ app.MapGet("/health/ready", async (CancellationToken ct) =>
     return Results.Ok(new { status = "ready", persistence = "sqlite" });
 });
 gameApi.MapGet("/state", (NavigationService game, CancellationToken ct) => game.State(ct));
+gameApi.MapGet("/fleet", (FleetService fleet, CancellationToken ct) => fleet.State(ct));
+gameApi.MapPost("/fleet", async (FleetRequest request, FleetService fleet, HttpContext context,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery, CancellationToken ct) =>
+{
+    await antiforgery.ValidateRequestAsync(context);
+    return await fleet.Execute(request, ct);
+});
 gameApi.MapGet("/map", (Guid gameId, double x, double y, double width, double height, NavigationService game, CancellationToken ct) =>
     game.MapWindow(new(gameId, x, y, width, height), ct));
 gameApi.MapPost("/routes", async (RouteRequest request, NavigationService game, HttpContext context,

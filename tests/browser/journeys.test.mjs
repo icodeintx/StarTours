@@ -249,10 +249,37 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     current = await trade(owner, 'sell', 'ore', 20);
     assert.ok(current.credits > 10_000); assert.equal(current.usedHolds, 0);
     await command(owner, 'shipyard');
+    t.diagnostic('Checking all eight hulls and their SVG artwork in Terra shipyard.');
+    assert.equal(await owner.locator('.shipyard-hull').count(), 8);
+    for (const hull of current.shipyard.hulls) {
+      const art = owner.getByRole('img', { name: hull.name + ' spacecraft', exact: true });
+      await art.scrollIntoViewIfNeeded();
+      await owner.waitForFunction(name => Array.from(document.querySelectorAll('.shipyard-hull img')).some(img => img.alt === name && img.complete && img.naturalWidth > 0), hull.name + ' spacecraft');
+    }
     await responseTo(owner, '/api/game/shipyard/quotes', () => owner.getByRole('button', { name: 'Preview cargo upgrade' }).click());
     await responseTo(owner, '/api/game/shipyard/purchases', () => owner.getByRole('button', { name: 'Confirm purchase', exact: true }).click());
     await command(owner, 'guide'); await visible(owner.getByRole('heading', { name: 'Training complete' }));
     assert.equal(await owner.locator('.guide-steps li.complete').count(), 6);
+    t.diagnostic('Checking Terra banking, military purchases, and standing orders through the UI.');
+    await command(owner, 'fleet');
+    await visible(owner.getByRole('heading', { name: 'Terra bank', exact: true }));
+    await owner.getByLabel('Bank amount', { exact: true }).fill('1000');
+    await owner.getByRole('button', { name: 'Preview deposit', exact: true }).click();
+    const deposited = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
+    assert.equal(deposited.bank, 1000);
+    await owner.getByRole('button', { name: 'Preview withdrawal', exact: true }).click();
+    const withdrawn = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
+    assert.equal(withdrawn.bank, 0);
+    await owner.getByLabel('Military supply', { exact: true }).selectOption('fighters');
+    await owner.getByLabel('Supply quantity', { exact: true }).fill('2');
+    await owner.getByRole('button', { name: 'Preview supply purchase', exact: true }).click();
+    const armed = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
+    assert.equal(armed.fighters, 2);
+    await owner.getByLabel('Defensive order', { exact: true }).selectOption('hold');
+    await owner.getByRole('button', { name: 'Preview orders', exact: true }).click();
+    const orders = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
+    assert.equal(orders.order, 'hold');
+    await command(owner, 'trade');
     const saved = await state(owner);
     await owner.reload(); await live(owner);
     const reloaded = await state(owner);

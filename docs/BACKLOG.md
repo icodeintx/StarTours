@@ -10,7 +10,7 @@ Updated: December 4, 2026. Core navigation, multiplayer, trading, map controls, 
 
 - [ ] ST-001 Initialize Git, ignore rules, pinned SDK, compatible Node, and solution. Git/solution/.NET pin are done; update cached frontend dependencies before public release.
 - [x] ST-002 Create Domain, Application, Infrastructure, Web, and test projects.
-- [x] ST-003 Create Angular client and serve its production build from Web. Angular production build passes; the rendered browser journey passed in the user�s PowerShell environment.
+- [x] ST-003 Create Angular client and serve its production build from Web. Angular production build passes; the rendered browser journey passed in the user’s PowerShell environment.
 - [x] ST-004 Add SQLite persistence and migrations. Parameterized SQLite migrations and multi-user storage are implemented and tested; EF Core is optional future integration. Docker is not required.
 - [ ] ST-005 Verify liveness/readiness and build/test CI end to end. Liveness/readiness HTTP checks passed in the browser journey; GitHub workflow execution remains pending.
 
@@ -33,7 +33,7 @@ Updated: December 4, 2026. Core navigation, multiplayer, trading, map controls, 
 
 ## M3 — Progress
 
-- [x] ST-017 Configure three hulls and capped cargo upgrades at Terra's shipyard; hull-specific travel costs and energy recovery.
+- [x] ST-017 Configure eight illustrated hulls and capped cargo upgrades at Terra's shipyard; hull-specific travel costs and energy recovery.
 - [x] ST-018 Implement preview/confirmation purchases and cargo-safe ship changes; transactional, retry-safe settlement and schema-4 persistence.
 - [x] ST-019 Add saved tutorial milestones/preferences, current-market offer preparation, persistent cursor-paginated event history, and consistent net-worth standings for the local pilot. Reset archives final standings; shared-player ranking is now implemented.
 
@@ -51,7 +51,7 @@ Updated: December 4, 2026. Core navigation, multiplayer, trading, map controls, 
 - [ ] ST-026 Complete keyboard shortcuts and accessibility verification. Command entry, Enter submission, player commands, focus styling, skip links, named scroll regions/table captions, selected commodity state, and semantic station tabs with arrow/Home/End navigation are implemented. A client regression covers disabled-station skipping, wrapping, and modifier keys. Browser checks for tab/panel focus, skip links, and 320-pixel layout passed in normal PowerShell (1 passed, 0 failed; about 30 seconds). Broader screen-reader/high-contrast/device review remains pending.
 - [x] ST-027 Add shortest-known-route preview and interruptible step-by-step return to Terra, moved ahead of M4 at the user's request. Includes launch confirmation, hull-specific energy, origin/hull/discovery validation, progress/highlighting, safe retries, cancellation, and failure stops. Generic destination controls remain a later extension; browser visual verification remains pending.
 - [ ] ST-028 Tune starter routes, market recovery, and upgrade progression with playtesting. Added a reproducible domain-rule economy simulator and baseline across nine seeds at each supported universe size, multiple hull/load sizes, repeated trading, shared-market queue pressure, and recovery. Corrected guide sales to clear actual cargo and retain incomplete sale steps after partial trades; regression coverage includes reload and shared demand. Prices remain at the measured baseline. Timed human progression and multiplayer playtesting remain pending. See ECONOMY_TUNING.md and ECONOMY_BASELINE.md.
-- [x] ST-029 Browser journey suite passed in the user�s normal PowerShell environment: 1 passed, 0 failed, approximately 28 seconds. Verified health/bootstrap/login/password change, map wheel/drag, first profitable route and upgrade/reload, invitations/independent pilots/presence/shared markets/stale offers, offline recovery, session expiry/login, and reset recovery for both browsers. See BROWSER_TESTING.md. GitHub CI execution and broader manual visual/accessibility checks remain separate.
+- [x] ST-029 Browser journey suite passed in the user’s normal PowerShell environment: 1 passed, 0 failed, approximately 28 seconds. Verified health/bootstrap/login/password change, map wheel/drag, first profitable route and upgrade/reload, invitations/independent pilots/presence/shared markets/stale offers, offline recovery, session expiry/login, and reset recovery for both browsers. See BROWSER_TESTING.md. GitHub CI execution and broader manual visual/accessibility checks remain separate.
 
 ## M6 — Release
 
@@ -106,3 +106,11 @@ Playtest naming/reset requests: implemented generation-4 planet names from a 17,
 Playtest bargaining improvement: planets now have stable temperaments and concession speeds, with fresh hidden tolerance per offer. Reasonable offers are accepted and aggressive bids are countered within bounded terms; identical counteroffer retries remain deterministic. Terms are carried inside protected tokens and validated at settlement. Existing worlds work without reset. Both builds and 164 .NET / 48 client tests pass; the new bargaining browser phase awaits a normal-terminal run.
 
 - [x] ST-048 Implement the approved ten-commodity economy, production chains and shortages, consumer demand, local market bulletins, private dated price notebook, market filtering/catalog UI, aliases, save migration, and expanded regression/browser coverage. Human balance/UI feedback continues under ST-028.
+
+## Fleet and combat playtesting
+
+- [x] Terra bank, military outfitting, repairs, safe docking, eight hulls, and lossless supply transfer with fit checks.
+- [x] Cloak power, local detection, sensors, standing orders, atomic PvP/NPC combat, offline raids, losses, and replacement ships.
+- [ ] Tune prices, encounter strength, detection, and recovery through sustained playtesting.
+
+See [fleet rules](FLEET_AND_COMBAT.md).

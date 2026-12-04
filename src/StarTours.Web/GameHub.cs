@@ -1,3 +1,4 @@
+using StarTours.Application;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -43,13 +44,15 @@ public sealed class LiveGameConnections(IHubContext<GameHub> hub, AccountService
             if (account is null || account.MustChangePassword || id != pilotId)
             { abort(); throw new HubException("session_expired"); }
             using var store = stores(id!);
-            var location = await store.Read(game => new LiveLocation(game.Universe.Id, game.Player.Sector));
+            var snapshot = await store.Read(game => (Location: new LiveLocation(game.Universe.Id, game.Player.Sector),
+                Visible: game.Contacts.Where(c => FleetService.Visible(game, c.Key, c.Value, clock.GetUtcNow())).Select(c => c.Key).ToHashSet()));
+            var location = snapshot.Location;
             if (location.GameId != gameId) { abort(); throw new HubException("game_changed"); }
             var next = new Connection(id!, account.Username, stamp!, gameId, location.Sector, clock.GetUtcNow(), abort);
             connections.TryGetValue(connectionId, out var previous);
             await SetLocation(connectionId, previous, next);
             return new(gameId, location.Sector, connections.Values.Where(c => c.GameId == gameId && c.Sector == location.Sector &&
-                c.SeenAt > clock.GetUtcNow().AddSeconds(-45)).Select(c => c.Name).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToArray());
+                c.SeenAt > clock.GetUtcNow().AddSeconds(-45) && (c.PilotId == id || snapshot.Visible.Contains(c.PilotId))).Select(c => c.Name).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToArray());
         }
         finally { gate.Release(); }
     }
@@ -76,6 +79,9 @@ public sealed class LiveGameConnections(IHubContext<GameHub> hub, AccountService
         await gate.WaitAsync();
         try
         {
+            foreach (var affected in notice.AffectedPilots ?? [])
+                await Hint(PilotGroup(notice.GameId, affected), notice.GameId, "pilot");
+            await Hint(SectorGroup(notice.GameId, notice.Sector), notice.GameId, "presence");
             // Read current committed location: another request may have committed since this hint.
             using var store = stores(notice.PilotId);
             var location = await store.Read(game => new LiveLocation(game.Universe.Id, game.Player.Sector));

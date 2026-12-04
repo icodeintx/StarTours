@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-labelledby="title desc">
+<title id="title">Pathfinder hull</title><desc id="desc">Original top-down spacecraft illustration with armored panels, glowing engines, and a #85baff navigation accent.</desc>
+<defs><linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9bac9"/><stop offset=".45" stop-color="#42566b"/><stop offset="1" stop-color="#18283b"/></linearGradient>
+<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#26394d"/><stop offset=".5" stop-color="#728698"/><stop offset="1" stop-color="#1b2b3c"/></linearGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop stop-color="#d5ffff"/><stop offset=".3" stop-color="#85baff" stop-opacity=".9"/><stop offset="1" stop-color="#85baff" stop-opacity="0"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#85baff" stop-opacity=".14"/><stop offset="1" stop-color="#09121e" stop-opacity="0"/></radialGradient></defs>
+<rect width="480" height="260" fill="#09121e"/><ellipse cx="240" cy="133" rx="218" ry="130" fill="url(#halo)"/>
+<g stroke="#294056" opacity=".4" fill="none"><ellipse cx="240" cy="133" rx="191" ry="101"/><path d="M25 133H455M240 8V253" stroke-dasharray="3 9"/></g>
+<g fill="#bddae9" opacity=".45">
+<circle cx="34" cy="21" r="1.2"/>
+<circle cx="123" cy="68" r="0.6"/>
+<circle cx="212" cy="115" r="0.6"/>
+<circle cx="301" cy="162" r="1.2"/>
+<circle cx="390" cy="209" r="0.6"/>
+<circle cx="29" cy="16" r="0.6"/>
+<circle cx="118" cy="63" r="1.2"/>
+<circle cx="207" cy="110" r="0.6"/>
+<circle cx="296" cy="157" r="0.6"/>
+<circle cx="385" cy="204" r="1.2"/>
+<circle cx="24" cy="11" r="0.6"/>
+<circle cx="113" cy="58" r="0.6"/>
+<circle cx="202" cy="105" r="1.2"/>
+<circle cx="291" cy="152" r="0.6"/>
+<circle cx="380" cy="199" r="0.6"/>
+<circle cx="19" cy="246" r="1.2"/>
+<circle cx="108" cy="53" r="0.6"/>
+<circle cx="197" cy="100" r="0.6"/>
+</g><g stroke="#a6bfcd" stroke-width="1.3" stroke-linejoin="round">
+<path d="M222.0 193H240V218H222.0Z" fill="#344a5d"/><rect x="213" y="183" width="18" height="44" rx="9" fill="url(#pod)"/><path d="M217 227H227L222.0 260Z" fill="url(#flame)" stroke="none"/><path d="M218 197H226" stroke="#85baff" stroke-width="3"/>
+<path d="M258.0 193H240V218H258.0Z" fill="#344a5d"/><rect x="249" y="183" width="18" height="44" rx="9" fill="url(#pod)"/><path d="M253 227H263L258.0 260Z" fill="url(#flame)" stroke="none"/><path d="M254 197H262" stroke="#85baff" stroke-width="3"/>
+<path d="M240 18 258 97 358 181 300 190 263 150 258 225 222 225 217 150 180 190 122 181 222 97Z" fill="url(#hull)"/><path d="M240 39 251 83 240 104 229 83Z" fill="#091e2d" stroke="#85baff"/><path d="M240 106V207" stroke="#c8d9e3" opacity=".55"/><path d="M220 201H260L254 218H226Z" fill="#14283a"/><path d="M226 216H254L247 260H233Z" fill="url(#flame)" stroke="none"/>
+<path d="M209 119 225 137 224 176 202 162ZM271 119 255 137 256 176 278 162Z" fill="#253d53"/><path d="M211 140 220 148M269 140 260 148" stroke="#85baff" stroke-width="3"/>
+<path d="M231 116H249V144H231Z" fill="#14273b"/><path d="M235 122H245M235 129H245M235 136H245" stroke="#85baff"/><circle cx="240" cy="173" r="5" fill="#85baff" stroke="none"/></g></svg>

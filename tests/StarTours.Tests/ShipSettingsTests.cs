@@ -81,7 +81,7 @@ public sealed partial class NavigationTests
         using (var connection = new SqliteConnection($"Data Source={Database};Pooling=False"))
         {
             connection.Open(); using var command = connection.CreateCommand();
-            command.CommandText = "DROP TABLE pilot_settings; ALTER TABLE player_state DROP COLUMN ship_name; ALTER TABLE player_state DROP COLUMN ship_name_assigned; DELETE FROM schema_versions WHERE version=10;";
+            command.CommandText = "DROP TABLE vessel_state; DROP TABLE npc_vessels; DROP TABLE pilot_settings; ALTER TABLE player_state DROP COLUMN ship_name; ALTER TABLE player_state DROP COLUMN ship_name_assigned; DELETE FROM schema_versions WHERE version>=10;";
             command.ExecuteNonQuery();
         }
         using var upgraded = Store();
@@ -89,6 +89,6 @@ public sealed partial class NavigationTests
         Assert.Equal(id, state.GameId); Assert.Equal(12345, state.Credits);
         Assert.Equal("", state.Ship.CustomName); Assert.True(state.Ship.CenterMapOnArrival);
         Assert.Equal(2, await upgraded.Read(game => game.Bargaining[(1, "equipment")].Refusals));
-        Assert.Single(Directory.GetFiles(Path.Combine(directory, "backups"), "schema-9-before-10-*.db"));
+        Assert.Single(Directory.GetFiles(Path.Combine(directory, "backups"), "schema-9-before-11-*.db"));
     }
 }

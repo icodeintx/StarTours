@@ -15,11 +15,15 @@ interface CommodityInfo { id: string; name: string; description: string; consume
 interface Market { commodity: string; side: 'buy' | 'sell'; stock: number; unitPrice: number; maximumQuantity: number; capacity?: number; rate?: number; activity?: string; inputs?: { commodity: string; quantity: number }[]; }
 interface TradeQuote { gameId: string; sector: number; commodity: string; side: 'buy' | 'sell'; quantity: number; total: number; revision: number; offerToken: string; roundsRemaining: number; negotiationMessage: string | null; dealerRefused?: boolean; bargainingPausedUntil?: string | null; }
 interface TradeRequest { gameId: string; requestId: string; sector: number; commodity: string; side: 'buy' | 'sell'; quantity: number; expectedTotal: number; expectedRevision: number; offerToken: string; }
-interface ShipHull { id: string; name: string; startingHolds: number; maximumHolds: number; price: number; holdPrice: number; jumpEnergy: number; recoveryMinutes: number; }
+interface ShipHull { id: string; name: string; startingHolds: number; maximumHolds: number; price: number; holdPrice: number; jumpEnergy: number; recoveryMinutes: number; role: string; description: string; fighterCapacity: number; marineCapacity: number; equipmentSlots: number; signature: number; }
+interface FleetContact { id: string; vesselId: string; name: string; hull: string; threat: string; npc: boolean; protected: boolean; }
+interface MilitaryItem { id: string; name: string; price: number; description: string; }
+interface FleetView { gameId: string; vesselId: string; sector: number; bank: number; credits: number; fighters: number; marines: number; shields: number; armor: number; sensors: number; cloak: number; charge: number; cloaked: boolean; integrity: number; destroyed: boolean; order: string; retreatAt: number; protectionUntil: string | null; recoveryUntil: string | null; dockedUntil: string | null; fighterCapacity: number; marineCapacity: number; slots: number; maximumSlots: number; signature: number; atTerra: boolean; items: MilitaryItem[]; contacts: FleetContact[]; }
+interface FleetOrder { gameId: string; requestId: string; action: string; sector: number; vesselId: string; item: string; quantity: number; target: string; order: string; retreatAt: number; }
 interface ShipyardQuote { gameId: string; action: 'purchase' | 'upgrade'; hullId: string; quantity: number; expectedHull: string; expectedCapacity: number; expectedTotal: number; resultingCapacity: number; }
 interface ShipyardRequest extends ShipyardQuote { requestId: string; }
 class ApiError extends Error { constructor(message: string, readonly status: number, readonly code?: string) { super(message); } }
-type Station = 'navigation' | 'trade' | 'shipyard' | 'cargo' | 'log' | 'guide' | 'standings' | 'notebook' | 'account' | 'ship';
+type Station = 'navigation' | 'trade' | 'shipyard' | 'cargo' | 'log' | 'guide' | 'standings' | 'notebook' | 'account' | 'ship' | 'fleet';
 interface PilotAccount { id: string; username: string; isAdmin: boolean; suspended: boolean; mustChangePassword: boolean; }
 interface Session { token: string; account: PilotAccount | null; bootstrapRequired: boolean; }
 interface Tutorial { dismissed: boolean; complete: boolean; steps: { title: string; complete: boolean }[]; instruction: string; trade: { commodity: string; side: string; quantity: number; estimatedTotal: number } | null; }
@@ -27,14 +31,14 @@ interface MarketNote { sector: number; planet: string; commodity: string; side: 
 interface MarketNotePage { gameId: string; commodity: string; notes: MarketNote[]; nextAfterSector: number | null; }
 interface HistoryItem { sequence: number; at: string; message: string; }
 interface EventPage { gameId: string; items: HistoryItem[]; nextBefore: number | null; }
-interface Standings { gameId: string; archived: boolean; valuedAt: string; entries: { rank: number; pilot: string; pilotId: string; credits: number; cargoValue: number; hullValue: number; upgradeValue: number; netWorth: number }[]; }
+interface Standings { gameId: string; archived: boolean; valuedAt: string; entries: { rank: number; pilot: string; pilotId: string; credits: number; cargoValue: number; hullValue: number; upgradeValue: number; bank?: number; militaryValue?: number; netWorth: number }[]; }
 interface GameState {
   gameId: string; startedAt: string; sectorCount: number; seed: number; sector: Sector;
   credits: number; capacity: number; energy: number; nextEnergyAt: string | null; discoveredCount: number; landed: boolean; canTrade: boolean; usedHolds: number; cargo: Cargo[]; markets: Market[];
   map: { sectors: MapSector[]; connections: { from: number; to: number }[]; truncated: boolean };
   commodities?: CommodityInfo[]; productionEconomy?: boolean;
   events: { at: string; message: string }[];
-  ship: { hullId: string; name: string; maximumHolds: number; jumpEnergy: number; recoveryMinutes: number; customName?: string; centerMapOnArrival?: boolean; nameAssigned?: boolean };
+  ship: { hullId: string; name: string; maximumHolds: number; jumpEnergy: number; recoveryMinutes: number; customName?: string; centerMapOnArrival?: boolean; nameAssigned?: boolean; destroyed?: boolean; integrity?: number };
   shipyard: { available: boolean; hulls: ShipHull[] };
   tutorial: Tutorial;
 }
@@ -89,6 +93,7 @@ interface GameState {
         }
         @if (state(); as game) {
           <h1 class="sr-only">Captain command deck</h1>
+          @if (game.ship.destroyed) { <div class="battle-warning" role="alert">Your ship was destroyed. Bank deposits and discoveries are safe. <button (click)="selectPanel('fleet')">Commission a replacement at Terra</button></div> }
           <div class="live-strip" role="status"><span>{{ liveStatus() }}</span><span>{{ nearbyPilots().length ? 'In this sector: ' + nearbyPilots().join(', ') : 'Waiting for sector presence' }}</span></div>
           <section class="telemetry" aria-label="Ship telemetry">
             <div><span>SECTOR</span><strong>#{{ game.sector.number }}</strong><small>{{ game.sector.name }}</small></div>
@@ -242,11 +247,14 @@ interface GameState {
           @if (game.shipyard.available) {
             <section class="panel shipyard-panel" id="shipyard">
               <div class="panel-title"><div><span class="eyebrow">TERRA / SECTOR 1</span><h2>Shipyard</h2></div><span class="badge">{{ game.ship.name }}</span></div>
-              <p class="muted">Ships replace your current hull at full price. There is no trade-in credit. Cargo transfers; existing hold upgrades do not transfer.</p>
+              <p class="muted">Ships replace your current hull at full price. There is no trade-in credit. All cargo, installed additional holds, fighters, marines, equipment, and your registered name transfer. Orders that cannot fit everything are refused without removing supplies.</p>
               <div class="shipyard-hulls">
                 @for (hull of game.shipyard.hulls; track hull.id) {
-                  <article class="shipyard-hull"><h3>{{ hull.name }}</h3><p>{{ hull.startingHolds }} starting / {{ hull.maximumHolds }} maximum holds</p><p>{{ hull.jumpEnergy }} energy per jump; +1 every {{ hull.recoveryMinutes }} minutes</p><strong>{{ format(hull.price) }} CR</strong>
-                    <button class="flight-button" (click)="previewShipyard('purchase', hull.id, 1)" [disabled]="busy() || !!pendingShipyard() || hull.id === game.ship.hullId || hull.price > game.credits || game.usedHolds > hull.startingHolds">{{ hull.id === game.ship.hullId ? 'Current ship' : game.usedHolds > hull.startingHolds ? 'Cargo exceeds capacity' : 'Preview purchase' }}</button>
+                  <article class="shipyard-hull" [class.current-hull]="hull.id === game.ship.hullId">
+                    <img class="hull-art" [src]="'ships/' + hull.id + '.svg'" [alt]="hull.name + ' spacecraft'" width="480" height="260" loading="lazy">
+                    <span class="eyebrow">{{ hull.role }}</span><h3>{{ hull.name }}</h3><p class="hull-description">{{ hull.description }}</p>
+                    <dl class="hull-specs"><div><dt>Cargo holds</dt><dd>{{ hull.startingHolds }} / {{ hull.maximumHolds }} max</dd></div><div><dt>Travel</dt><dd>{{ hull.jumpEnergy }} energy / jump</dd></div><div><dt>Recovery</dt><dd>+1 / {{ hull.recoveryMinutes }} min</dd></div><div><dt>Extra hold</dt><dd>{{ format(hull.holdPrice) }} CR</dd></div><div><dt>Fighters / marines</dt><dd>{{ hull.fighterCapacity }} / {{ hull.marineCapacity }}</dd></div><div><dt>Equipment slots</dt><dd>{{ hull.equipmentSlots }}</dd></div><div><dt>Detection signature</dt><dd>{{ hull.signature }}</dd></div></dl><strong>{{ format(hull.price) }} CR</strong>
+                    <button class="flight-button" (click)="previewShipyard('purchase', hull.id, 1)" [disabled]="busy() || !!pendingShipyard() || hull.id === game.ship.hullId || hull.price > game.credits || !hullFits(hull)">{{ hull.id === game.ship.hullId ? 'Current ship' : !hullFits(hull) ? 'Supplies exceed capacity' : 'Preview purchase' }}</button>
                   </article>
                 }
               </div>
@@ -255,7 +263,7 @@ interface GameState {
                 <button class="flight-button" type="submit" [disabled]="busy() || !!pendingShipyard() || upgradeQuantity() < 1 || upgradeQuantity() > game.ship.maximumHolds - game.capacity">Preview cargo upgrade</button>
               </form>
               @if (shipyardQuote(); as quote) {
-                <div class="trade-offer" aria-live="polite"><span class="eyebrow">SHIPYARD ORDER</span><p>{{ quote.action === 'purchase' ? 'Replace ship with ' + quote.hullId : 'Add ' + quote.quantity + ' cargo holds' }}</p><p>Capacity: {{ quote.expectedCapacity }} to {{ quote.resultingCapacity }} holds. All {{ game.usedHolds }} occupied holds transfer.</p><strong>{{ format(quote.expectedTotal) }} CR TO PAY</strong>
+                <div class="trade-offer" aria-live="polite"><span class="eyebrow">SHIPYARD ORDER</span><p>{{ quote.action === 'purchase' ? 'Replace ship with ' + hullName(quote.hullId) : 'Add ' + quote.quantity + ' cargo holds' }}</p><p>Capacity: {{ quote.expectedCapacity }} to {{ quote.resultingCapacity }} holds. All {{ game.usedHolds }} occupied holds and all compatible supplies transfer. Your registered name stays the same.</p><strong>{{ format(quote.expectedTotal) }} CR TO PAY</strong>
                   <button class="accept-offer" (click)="confirmShipyard()" [disabled]="busy()">{{ pendingShipyard() ? 'Retry same purchase' : 'Confirm purchase' }}</button>
                   <button class="walk-away" (click)="shipyardQuote.set(null)" [disabled]="busy() || !!pendingShipyard()">Cancel</button>
                 </div>
@@ -308,18 +316,52 @@ interface GameState {
                       <p class="muted">Ranked by asset value across pilots in this universe. Your private flight history and discoveries stay with your account.</p>
                       @if (standings(); as board) {
                         <div class="standings-table" tabindex="0" role="region" aria-label="Pilot standings"><table><caption class="sr-only">Pilots ranked by net worth</caption><thead><tr><th>Rank</th><th>Pilot</th><th>Net worth</th></tr></thead><tbody>@for (pilot of board.entries; track pilot.rank) { <tr><td>#{{ pilot.rank }}</td><td>{{ pilot.pilot }}</td><td class="net-worth">{{ format(pilot.netWorth) }} CR</td></tr> }</tbody></table>
-                          @for (pilot of board.entries; track pilot.rank) { <dl class="valuation"><div><dt>Credits</dt><dd>{{ format(pilot.credits) }} CR</dd></div><div><dt>Cargo book value</dt><dd>{{ format(pilot.cargoValue) }} CR</dd></div><div><dt>Hull book value</dt><dd>{{ format(pilot.hullValue) }} CR</dd></div><div><dt>Installed holds</dt><dd>{{ format(pilot.upgradeValue) }} CR</dd></div></dl> }
+                          @for (pilot of board.entries; track pilot.rank) { <dl class="valuation"><div><dt>Credits</dt><dd>{{ format(pilot.credits) }} CR</dd></div><div><dt>Bank deposits</dt><dd>{{ format(pilot.bank ?? 0) }} CR</dd></div><div><dt>Military equipment</dt><dd>{{ format(pilot.militaryValue ?? 0) }} CR</dd></div><div><dt>Cargo book value</dt><dd>{{ format(pilot.cargoValue) }} CR</dd></div><div><dt>Hull book value</dt><dd>{{ format(pilot.hullValue) }} CR</dd></div><div><dt>Installed holds</dt><dd>{{ format(pilot.upgradeValue) }} CR</dd></div></dl> }
                         </div>
                         <p class="muted">Valued {{ eventDate(board.valuedAt) }}. Final standings are archived when an administrator resets the universe.</p>
                       }
                       @if (standingsLoading()) { <p class="muted" role="status">Loading standings...</p> }
-                      <p class="muted">Book values use fixed commodity catalog prices, plus hulls and installed holds at catalog cost. These values measure assets and do not provide a resale or trade-in option.</p>
+                      <p class="muted">Book values use fixed commodity catalog prices, plus bank deposits, military equipment, hulls, and installed holds at catalog cost. These values measure assets and do not provide a resale or trade-in option.</p>
+                    </section>
+                  }
+                  @case ('fleet') {
+                    <section class="panel fleet-panel"><div class="panel-title"><div><span class="eyebrow">CAPTAIN'S SECURITY</span><h2>Fleet &amp; Bank</h2></div><button (click)="loadFleet()" [disabled]="busy()">Refresh contacts</button></div>
+                      @if (fleet(); as vessel) {
+                        <div class="fleet-body">
+                          <dl class="ship-details"><div><dt>Hull integrity</dt><dd>{{ vessel.integrity }}%</dd></div><div><dt>Bank at Terra</dt><dd>{{ format(vessel.bank) }} CR</dd></div><div><dt>Fighters</dt><dd>{{ vessel.fighters }} / {{ vessel.fighterCapacity }}</dd></div><div><dt>Marines</dt><dd>{{ vessel.marines }} / {{ vessel.marineCapacity }}</dd></div><div><dt>Equipment slots</dt><dd>{{ vessel.slots }} / {{ vessel.maximumSlots }}</dd></div><div><dt>Shields / armor</dt><dd>{{ vessel.shields }} / {{ vessel.armor }}</dd></div><div><dt>Sensors / cloak</dt><dd>{{ vessel.sensors }} / {{ vessel.cloak }}</dd></div><div><dt>Cloak reserve</dt><dd>{{ vessel.charge }} cells {{ vessel.cloaked ? '(active)' : '(inactive)' }}</dd></div></dl>
+                          @if (vessel.protectionUntil) { <p class="market-help">Beginner protection until {{ eventDate(vessel.protectionUntil) }}. Initiating combat ends your protection.</p> }
+                          @if (vessel.recoveryUntil) { <p class="market-help">Recovery protection until {{ eventDate(vessel.recoveryUntil) }}. Initiating combat ends it.</p> }
+                          @if (vessel.dockedUntil) { <p class="market-help">Safe docking until {{ eventDate(vessel.dockedUntil) }}. Launching ends your reservation.</p> }
+                          @if (vessel.destroyed) {
+                            <h3>Commission a replacement</h3><p>Your ship and onboard supplies were lost. A replacement Courier costs 2,500 CR from bank reserves. If your reserves cannot cover it, emergency recovery provides a Courier and 1,000 CR. Discoveries remain; choose a permanent name for the new ship.</p>
+                            <button class="flight-button" (click)="prepareFleet('replace')" [disabled]="fleetBlocked()">Preview replacement</button>
+                          } @else {
+                            <h3>Standing orders</h3><p class="market-help">Defenses operate even at zero energy and while you are offline. Retreat needs jump energy; surrender requires a stronger boarding force to take cargo. Holding position can end in destruction.</p>
+                            <div class="fleet-controls"><label>Defensive order<select #defense [value]="vessel.order"><option value="retreat">Attempt retreat</option><option value="hold">Hold position</option><option value="surrender">Surrender cargo</option></select></label><label>Retreat at hull %<input #retreat type="number" min="10" max="90" [value]="vessel.retreatAt"></label><button (click)="prepareFleet('orders', '', 0, '', defense.value, +retreat.value)" [disabled]="fleetBlocked()">Preview orders</button></div>
+                            @if (vessel.atTerra) {
+                              <h3>Terra bank</h3><p class="market-help">Deposits are protected from combat. Only carried credits can be spent away from the bank.</p>
+                              <div class="fleet-controls"><label>Bank amount<input #bankAmount type="number" min="1" step="1" value="1000"></label><button (click)="prepareFleet('deposit', '', +bankAmount.value)" [disabled]="fleetBlocked()">Preview deposit</button><button (click)="prepareFleet('withdraw', '', +bankAmount.value)" [disabled]="fleetBlocked()">Preview withdrawal</button></div>
+                              <h3>Terra military outfitter</h3><p class="market-help">All military purchases, repairs, and replenishment take place here. Device levels use equipment slots; fighters and marines have separate limits.</p>
+                              <div class="fleet-controls"><label>Military supply<select #supply><option value="fighters">Fighters</option><option value="marines">Marines</option><option value="shields">Shield generator level</option><option value="armor">Armor reinforcement level</option><option value="sensors">Sensor array level</option><option value="cloak">Cloaking device level</option><option value="charge">Cloak power cells</option><option value="repair">Hull repair points</option></select></label><label>Supply quantity<input #supplyQuantity type="number" min="1" step="1" value="1"></label><button (click)="prepareFleet('buy', supply.value, +supplyQuantity.value)" [disabled]="fleetBlocked()">Preview supply purchase</button></div>
+                              <div class="military-catalog">@for (item of vessel.items; track item.id) { <article><strong>{{ item.name }} · {{ format(item.price) }} CR</strong><p>{{ item.description }}</p></article> }</div>
+                              <h3>Safe docking</h3><p class="market-help">{{ format(dockPrice()) }} CR per day. Protected while the reservation lasts; launching ends it.</p><button (click)="prepareFleet('dock', '', 1)" [disabled]="fleetBlocked() || !!vessel.dockedUntil">Preview one day of safe docking</button>
+                            } @else { <p class="market-help">Return and land on Terra for banking, military supplies, repairs, and safe docking.</p> }
+                            @if (!game.landed) {
+                              <h3>Concealment &amp; sensors</h3><p class="market-help">Cloaks consume one power cell every 15 minutes, including offline. Larger ships are easier to detect. Moving, landing, and attacking break concealment. An active scan costs 2 energy; repeated sweeps retain the same result for five minutes.</p>
+                              <div class="fleet-controls"><button (click)="prepareFleet(vessel.cloaked ? 'decloak' : 'cloak')" [disabled]="fleetBlocked()">{{ vessel.cloaked ? 'Preview decloak' : 'Preview cloak activation' }}</button><button (click)="prepareFleet('scan')" [disabled]="fleetBlocked()">Preview active scan</button></div>
+                            }
+                            <h3>Detected ships in this sector</h3><p class="market-help">Threat assessments are approximate. An attack costs 5 energy, ends your protection, and may destroy either ship. Paid safe docking protects your ship at Terra.</p>
+                            <div class="detected-ships">@for (contact of vessel.contacts; track contact.id) { <article><h4>{{ contact.name }}</h4><p>{{ contact.hull }} · {{ contact.npc ? 'Independent vessel' : 'Captain' }} · {{ contact.threat }}</p><button (click)="prepareFleet('attack', contact.vesselId, 0, contact.id)" [disabled]="fleetBlocked() || game.landed || contact.protected">{{ contact.protected ? 'Protected' : 'Preview attack' }}</button></article> } @empty { <p>No ships detected. Cloaked ships may remain unseen.</p> }</div>
+                          }
+                          @if (fleetProposal(); as proposal) { <div class="fleet-confirm" role="status"><h3>Confirm fleet order</h3><p>{{ fleetSummary(proposal) }}</p><button class="flight-button" (click)="confirmFleet()" [disabled]="busy()">{{ pendingFleet() ? 'Retry same fleet order' : 'Confirm fleet order' }}</button><button (click)="fleetProposal.set(null)" [disabled]="busy() || !!pendingFleet()">Cancel</button></div> }
+                        </div>
+                      } @else { <p class="muted">Loading ship systems and local contacts…</p> }
                     </section>
                   }
                   @case ('ship') {
                     <section class="panel ship-settings-panel">
                       <div class="panel-title"><div><span class="eyebrow">MY SHIP</span><h2 id="settings-heading-ship">{{ game.ship.customName || game.ship.name }}</h2></div><span class="badge">{{ game.ship.name }}</span></div>
-                      <div class="ship-settings-body">
+                      <div class="ship-settings-body"><img class="owned-hull-art" [src]="'ships/' + game.ship.hullId + '.svg'" [alt]="game.ship.name + ' spacecraft'" width="480" height="260">
                         <dl class="ship-details">
                           <div><dt>Hull</dt><dd>{{ game.ship.name }}</dd></div>
                           <div><dt>Cargo</dt><dd>{{ game.usedHolds }} / {{ game.capacity }} holds</dd></div>
@@ -480,6 +522,43 @@ class App {
   readonly upgradeQuantity = signal(5);
   readonly shipyardQuote = signal<ShipyardQuote | null>(null);
   readonly pendingShipyard = signal<ShipyardRequest | null>(null);
+  readonly fleet = signal<FleetView | null>(null);
+  readonly fleetProposal = signal<FleetOrder | null>(null);
+  readonly pendingFleet = signal<FleetOrder | null>(null);
+  private fleetGeneration = 0;
+  fleetBlocked() { return this.busy() || this.autoTravelling() || !!this.pendingTrade() || !!this.pendingShipyard() || !!this.pendingFleet(); }
+  hullName(id: string) { return this.state()?.shipyard.hulls.find(h => h.id === id)?.name ?? id; }
+  purchaseCapacity(hull: ShipHull) { const g = this.state(); return hull.startingHolds + Math.max(0, (g?.capacity ?? 20) - (this.currentHull()?.startingHolds ?? 20)); }
+  hullFits(hull: ShipHull) { const f = this.fleet(), capacity = this.purchaseCapacity(hull); return capacity <= hull.maximumHolds && (this.state()?.usedHolds ?? 0) <= capacity && (!f || f.fighters <= hull.fighterCapacity && f.marines <= hull.marineCapacity && f.slots <= hull.equipmentSlots); }
+  dockPrice() { return 100 + (this.currentHull()?.startingHolds ?? 20) * 5; }
+  async loadFleet() {
+    const game = this.state(); if (!game) return;
+    const generation = ++this.fleetGeneration, pilot = this.pilotGeneration;
+    try { const fleet = await this.api<FleetView>('/api/game/fleet'); if (generation === this.fleetGeneration && pilot === this.pilotGeneration && fleet.gameId === this.state()?.gameId && fleet.sector === this.state()?.sector.number) this.fleet.set(fleet); }
+    catch (error) { if (generation === this.fleetGeneration && pilot === this.pilotGeneration) this.error.set(error instanceof Error ? error.message : 'Could not load ship systems.'); }
+  }
+  prepareFleet(action: string, item = '', quantity = 0, target = '', order = 'retreat', retreatAt = 30) {
+    const f = this.fleet(), game = this.state(); if (!f || !game || this.fleetBlocked()) return;
+    this.fleetProposal.set({ gameId: f.gameId, requestId: crypto.randomUUID(), action, sector: f.sector, vesselId: f.vesselId, item, quantity, target, order, retreatAt });
+    this.error.set('');
+  }
+  fleetSummary(order: FleetOrder) {
+    const f = this.fleet();
+    if (order.action === 'buy') { const item = f?.items.find(i => i.id === order.item); return 'Buy ' + order.quantity + ' ' + item?.name + ' for ' + this.format(order.quantity * (item?.price ?? 0)) + ' CR at Terra.'; }
+    if (order.action === 'deposit' || order.action === 'withdraw') return order.action + ' ' + this.format(order.quantity) + ' CR at Terra bank.';
+    if (order.action === 'attack') return 'Attack ' + (f?.contacts.find(c => c.id === order.target)?.name ?? 'target') + '? Costs 5 energy and ends your protection. Either ship can lose supplies or be destroyed.';
+    if (order.action === 'dock') return 'Reserve one day of safe docking for ' + this.format(this.dockPrice()) + ' CR. Launching ends the reservation.';
+    if (order.action === 'orders') return 'Set defensive order to ' + order.order + '; retreat threshold ' + order.retreatAt + '% hull.';
+    if (order.action === 'replace') return 'Commission a basic replacement Courier. Bank-funded cost: 2,500 CR; emergency recovery applies if reserves are insufficient.';
+    return order.action === 'scan' ? 'Active scan costs 2 energy and may alert nearby ships.' : order.action === 'cloak' ? 'Activate cloak using your remaining power reserve.' : 'Deactivate your cloak.';
+  }
+  async confirmFleet() {
+    const proposal = this.pendingFleet() ?? this.fleetProposal(); if (!proposal || this.busy()) return;
+    this.pendingFleet.set(proposal); this.fleetProposal.set(proposal); this.beginAction(); this.error.set('');
+    try { this.fleet.set(await this.api<FleetView>('/api/game/fleet', proposal)); this.pendingFleet.set(null); this.fleetProposal.set(null); this.applyState(await this.api<GameState>('/api/game/state')); this.message.set('Fleet order completed and saved.'); }
+    catch (error) { this.error.set(error instanceof Error ? error.message : 'Fleet result is uncertain. Retry the same fleet order.'); if (error instanceof ApiError && error.status >= 400 && error.status < 500) { this.pendingFleet.set(null); this.fleetProposal.set(null); } }
+    finally { this.busy.set(false); }
+  }
   readonly currentHull = computed(() => this.state()?.shipyard.hulls.find(h => h.id === this.state()?.ship.hullId));
   readonly selectedMarket = computed(() => this.state()?.markets.find(m => m.commodity === this.selectedCommodity()));
   readonly maximumTradeQuantity = computed(() => this.selectedMarket()?.maximumQuantity ?? 0);
@@ -717,7 +796,7 @@ class App {
     this.stopLive(); this.marketSearchText.set(''); this.marketSide.set('all');
     this.notebookRequest++; this.notebook.set(null); this.notebookLoading.set(false); this.notebookCommodity.set('equipment');
     this.pilotGeneration++; this.historyLoading.set(false); this.standingsLoading.set(false); this.message.set('');
-    this.state.set(null); this.tradeQuote.set(null); this.pendingTrade.set(null); this.shipyardQuote.set(null); this.pendingShipyard.set(null);
+    this.state.set(null); this.fleet.set(null); this.fleetProposal.set(null); this.pendingFleet.set(null); this.tradeQuote.set(null); this.pendingTrade.set(null); this.shipyardQuote.set(null); this.pendingShipyard.set(null);
     this.routePreview.set(null); this.travelCancelled.set(true); this.history.set([]); this.nextEventBefore.set(null); this.standings.set(null);
     this.activePanel.set('navigation'); this.settingsOpen.set(false); this.shipNameDraft.set(''); this.centerMapDraft.set(true);
   }
@@ -781,6 +860,8 @@ class App {
     const previous = this.state();
     const changedLocation = !previous || previous.gameId !== state.gameId || previous.sector.number !== state.sector.number || previous.landed !== state.landed;
     this.state.set(state);
+    if (previous?.gameId !== state.gameId || previous?.sector.number !== state.sector.number) this.fleet.set(null);
+    if (this.activePanel() === 'fleet') void this.loadFleet();
     if (previous?.gameId !== state.gameId) this.viewportMap.set(null);
     if (!previous || previous.gameId !== state.gameId || !this.mapCamera()) this.resetMapView();
     else if (previous.sector.number !== state.sector.number && state.ship.centerMapOnArrival !== false) this.centerMapOnShip();
@@ -808,7 +889,7 @@ class App {
   readonly stations: { id: Station; label: string }[] = [
     { id: 'navigation', label: 'Map' }, { id: 'trade', label: 'Trade' }, { id: 'shipyard', label: 'Shipyard' },
     { id: 'cargo', label: 'Cargo' }, { id: 'notebook', label: 'Markets' }, { id: 'log', label: 'Log' }, { id: 'guide', label: 'Guide' },
-    { id: 'standings', label: 'Standings' }
+    { id: 'fleet', label: 'Fleet & Bank' }, { id: 'standings', label: 'Standings' }
   ];
   stationDisabled(panel: Station) {
     return panel === 'trade' && !this.state()?.canTrade || panel === 'shipyard' && !this.state()?.shipyard.available;
@@ -837,6 +918,7 @@ class App {
       this.centerMapDraft.set(this.state()?.ship.centerMapOnArrival !== false);
     }
     if (this.isSettingsPanel()) queueMicrotask(() => document.getElementById('station-content')?.focus({ preventScroll: true }));
+    if (panel === 'fleet' || panel === 'shipyard') void this.loadFleet();
     if (panel === 'log') void this.loadHistory();
     if (panel === 'notebook') void this.loadMarketNotes();
     if (panel === 'standings') void this.loadStandings();
@@ -1082,6 +1164,7 @@ class App {
       void this.requestQuote(); this.selectPanel('trade'); return;
     }
     if (text === 'cargo') { this.selectPanel('cargo'); const game = this.state(); if (game) this.message.set('Cargo ' + game.usedHolds + '/' + game.capacity + ' holds: ' + (game.cargo.map(c => c.quantity + ' ' + this.commodityName(c.commodity)).join(', ') || 'empty')); return; }
+    if (['fleet', 'bank', 'outfitter', 'combat'].includes(text)) { this.selectPanel('fleet'); return; }
     if (text === 'ship' || text === 'my ship') { this.selectPanel('ship'); return; }
     if (text === 'account' || text === 'settings') { this.selectPanel('account'); return; }
     if (text === 'map') { this.selectPanel('navigation'); return; }

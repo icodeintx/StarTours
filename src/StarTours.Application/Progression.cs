@@ -4,7 +4,7 @@ namespace StarTours.Application;
 
 public sealed record HistoryItem(long Sequence, DateTimeOffset At, string Message);
 public sealed record EventPage(Guid GameId, HistoryItem[] Items, long? NextBefore);
-public sealed record Standing(int Rank, string Pilot, long Credits, long CargoValue, long HullValue, long UpgradeValue, decimal NetWorth, string PilotId = "local");
+public sealed record Standing(int Rank, string Pilot, long Credits, long CargoValue, long HullValue, long UpgradeValue, decimal NetWorth, string PilotId = "local", long Bank = 0, long MilitaryValue = 0);
 public sealed record StandingsView(Guid GameId, bool Archived, DateTimeOffset ValuedAt, Standing[] Entries);
 public sealed record TutorialPreference(Guid GameId, bool Dismissed);
 public sealed record TutorialStep(string Title, bool Complete);
@@ -19,8 +19,12 @@ public static class ProgressionRules
         long cargo = player.Cargo.Sum(item => (long)item.Value * CommodityCatalog.Get(item.Key).ExportPrice);
         var hull = player.Hull;
         long upgrades = (long)Math.Max(0, player.Capacity - hull.StartingHolds) * hull.HoldPrice;
-        return new(1, "Local Captain", player.Credits, cargo, hull.Price, upgrades,
-            (decimal)player.Credits + cargo + hull.Price + upgrades);
+        var v = player.Vessel;
+        long military = v.Fighters * 150L + v.Marines * 100L + v.Shields * 4000L + v.Armor * 3000L + v.Sensors * 5000L + v.Cloak * 8000L;
+        var hullValue = v.Destroyed ? 0 : hull.Price;
+        if (v.Destroyed) upgrades = 0;
+        return new(1, "Local Captain", player.Credits, cargo, hullValue, upgrades,
+            (decimal)player.Credits + v.Bank + cargo + hullValue + upgrades + military, Bank: v.Bank, MilitaryValue: military);
     }
 
     public static void RecordTrade(GameDocument game, string commodity, string side)

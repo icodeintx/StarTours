@@ -23,3 +23,7 @@ Schema 10 adds a per-game registered ship name and separate pilot navigation pre
 Validation covers name locking, pilot isolation, name retention on hull purchases and restarts, fresh naming after reset, persistent navigation preferences, invalid names, stale-universe rejection, and schema-9 preservation. Client checks cover initial setup, gear navigation, menu dismissal, permanent-name saves, editable preferences, and zoom-preserving navigation. An authenticated HTTP smoke verifies rejected renames, restart persistence, reset behavior, and naming in a new game. Rendered browser assertions were added and syntax-checked; the full rendered journey has not been rerun here.
 
 Latest checks: both builds pass, 209 backend cases pass, 62 client tests pass, and the authenticated HTTP ship/bargaining/restart/reset smoke passes.
+
+## Hull refits and military supplies
+
+The shipyard has eight illustrated hulls. Purchases preserve cargo, additional installed holds, military supplies, devices, damage, bank reserves, orders, and the permanent ship identity. Incompatible hulls are refused without removing supplies. See [fleet and combat](FLEET_AND_COMBAT.md).
