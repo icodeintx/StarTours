@@ -1,8 +1,12 @@
 # Star Tours
 
-[![Build and verify](https://github.com/icodeintx/StarTours/actions/workflows/ci.yml/badge.svg)](https://github.com/icodeintx/StarTours/actions/workflows/ci.yml)
+Star Tours is a space trading and exploration game where you captain a small ship in a vast, unfamiliar universe. Starting from Terra, you set out to discover new worlds, find profitable trade routes, and build your fortune.
 
-A sector-based space trading game inspired by classic BBS games, built with Angular, ASP.NET Core, and SQLite.
+Travel between connected sectors, land on planets, and buy cargo where it is plentiful to sell where it is needed. Each planet trades its own selection of ten commodities, and dealers have different bargaining personalities. Markets change as goods are produced, consumed, and traded, so a profitable route can cool off while new opportunities develop elsewhere. Time keeps the economy moving even when you play alone.
+
+Profits let you expand your cargo capacity and buy better ships. Balance your cargo space and travel energy, keep notes on promising markets, and decide when to trade, explore, or return to Terra. Play solo or invite other pilots into the same universe, where you share markets, see nearby players, and compare your progress in the standings.
+
+[![Build and verify](https://github.com/icodeintx/StarTours/actions/workflows/ci.yml/badge.svg)](https://github.com/icodeintx/StarTours/actions/workflows/ci.yml)
 
 **Development alpha.** The source is MIT-licensed. The application currently runs only in Development on localhost; public hosting, reverse proxies, and tunnels are deliberately blocked. Publishing this repository does not make the game ready for an internet-facing deployment.
 
@@ -20,6 +24,8 @@ A sector-based space trading game inspired by classic BBS games, built with Angu
 See [feature status](docs/FEATURE_STATUS.md), [economy details](docs/TEN_COMMODITY_ECONOMY.md), and [the backlog](docs/BACKLOG.md) for scope and remaining work.
 
 ## Run locally
+
+Star Tours is built with Angular, ASP.NET Core, and SQLite.
 
 Prerequisites:
 
