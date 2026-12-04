@@ -10,6 +10,7 @@ public sealed class Player
     public string ShipName { get; set; } = "";
     public bool ShipNameAssigned { get; set; }
     public bool CenterMapOnArrival { get; set; } = true;
+    public VesselState Vessel { get; set; } = new();
     public ShipHull Hull => ShipCatalog.Get(HullId);
     public int Energy { get; set; } = 100;
     public DateTimeOffset EnergyAt { get; set; }
@@ -33,12 +34,14 @@ public sealed class Player
 
     public void Jump(Universe universe, int destination, DateTimeOffset now)
     {
+        CombatRules.RequireOperational(this);
         if (Landed) throw new GameRuleException("ship_landed", "Launch from the planet before jumping to another sector.");
         RecoverEnergy(now);
         if (!universe.GetSector(Sector).Neighbors.Contains(destination))
             throw new GameRuleException("not_connected", "You can only jump to a connected sector.");
         if (Energy < Hull.JumpEnergy) throw new GameRuleException("no_energy", $"This ship needs {Hull.JumpEnergy} travel energy per jump. One energy returns every {Hull.RecoveryMinutes} minutes.");
         Sector = destination;
+        Vessel.Decloak(now); Vessel.DockedUntil = null;
         Energy -= Hull.JumpEnergy;
         Discovered.Add(destination);
         AddEvent(now, $"Jump complete. Arrived in sector {destination}: {universe.GetSector(destination).Name}.");
@@ -46,25 +49,30 @@ public sealed class Player
 
     public void Land(Universe universe, DateTimeOffset now)
     {
+        CombatRules.RequireOperational(this);
         var planet = universe.GetSector(Sector).Planet
             ?? throw new GameRuleException("no_planet", "There is no planet to land on in this sector.");
         if (Landed) throw new GameRuleException("already_landed", "Your ship is already on the planet.");
         Landed = true;
+        Vessel.Decloak(now);
         if (Sector == 1) TutorialFlags |= 1;
         AddEvent(now, $"Landed on {planet.Name}. Planetary exchange access available.");
     }
 
     public void Launch(Universe universe, DateTimeOffset now)
     {
+        CombatRules.RequireOperational(this);
         if (!Landed) throw new GameRuleException("already_in_space", "Your ship is already in space.");
         var planet = universe.GetSector(Sector).Planet
             ?? throw new GameRuleException("no_planet", "There is no planet in this sector.");
         Landed = false;
+        Vessel.DockedUntil = null;
         AddEvent(now, $"Launched from {planet.Name}. Ready for a sector jump.");
     }
 
     public void RequireTradeAccess(Universe universe)
     {
+        CombatRules.RequireOperational(this);
         if (!Landed || universe.GetSector(Sector).Planet is null)
             throw new GameRuleException("landing_required", "Land on the planet before beginning trade negotiations.");
     }

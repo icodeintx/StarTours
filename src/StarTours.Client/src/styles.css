@@ -223,3 +223,26 @@ input, select { background: #111f30; border: 1px solid #607e9a; color: #e1eaf4; 
   .neighbor-marker.visited-marker rect { stroke-dasharray: 3 2; }
   .map-surface .neighbor-marker text, .map-surface .neighbor-marker.visited-marker text { fill: CanvasText; }
 }
+
+/* Hull catalog and captain security stations. */
+.hull-art { display:block; width:calc(100% + 28px); height:auto; margin:-14px -14px 16px; border-radius:5px 5px 0 0; }
+.shipyard-hull { display:flex; flex-direction:column; gap:10px; overflow:hidden; }
+.shipyard-hull.current-hull { border-color:#72b8c3; }
+.shipyard-hull h3 { margin:0; font-size:21px; }
+.shipyard-hull .hull-description { margin:0; min-height:58px; }
+.hull-specs { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 12px; }
+.hull-specs dt { font-size:11px; color:#93a8c0; margin-bottom:4px; }
+.hull-specs dd { margin:0; font-size:13px; color:#dce5f1; }
+.shipyard-hull > strong { margin-top:auto; }
+.owned-hull-art { display:block; width:min(100%,560px); height:auto; margin:0 auto 18px; border:1px solid #304258; border-radius:6px; }
+.fleet-body { padding:0 18px 24px; }
+.fleet-body h3 { margin:26px 0 12px; color:#e0bd86; }
+.fleet-controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:14px 0; }
+.fleet-controls label { display:grid; gap:7px; max-width:280px; }
+.fleet-controls input { width:130px; }
+.military-catalog,.detected-ships { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.military-catalog article,.detected-ships article { padding:14px; background:#101e2e; border:1px solid #304258; border-radius:5px; }
+.military-catalog p,.detected-ships p { font-size:12px; color:#aebfd2; line-height:1.6; }
+.fleet-confirm,.battle-warning { border:1px solid #e0ad65; padding:16px; margin:16px 0; background:#272114; }
+.fleet-confirm { position:sticky; bottom:0; z-index:2; }
+.fleet-confirm button { margin:6px 12px 0 0; }

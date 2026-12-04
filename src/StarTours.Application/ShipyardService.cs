@@ -8,7 +8,7 @@ public sealed record ShipyardQuote(Guid GameId, string Action, string HullId, in
 public sealed record ShipyardRequest(Guid GameId, Guid RequestId, string Action, string HullId, int Quantity,
     string ExpectedHull, int ExpectedCapacity, long ExpectedTotal);
 public sealed record ShipView(string HullId, string Name, int MaximumHolds, int JumpEnergy, int RecoveryMinutes,
-    string CustomName = "", bool CenterMapOnArrival = true, bool NameAssigned = false);
+    string CustomName = "", bool CenterMapOnArrival = true, bool NameAssigned = false, bool Destroyed = false, int Integrity = 100);
 public sealed record ShipyardView(bool Available, IReadOnlyList<ShipHull> Hulls);
 
 public sealed class ShipyardService(IGameStore store, TimeProvider clock)
@@ -21,9 +21,12 @@ public sealed class ShipyardService(IGameStore store, TimeProvider clock)
         if (request.GameId != game.Universe.Id)
             throw new GameRuleException("game_changed", "A new universe has begun. Refresh your shipyard.");
         var player = game.Player;
+        CombatRules.RequireOperational(player);
         if (!player.Landed || player.Sector != 1)
             throw new GameRuleException("shipyard_required", "Land on Terra in sector 1 to visit the shipyard.");
         var hull = ShipCatalog.Get(request.HullId);
+        if (!MilitaryCatalog.Fits(player, hull))
+            throw new GameRuleException("equipment_would_not_fit", "This hull cannot carry all your fighters, marines, or equipment. Choose a larger ship; all supplies are retained.");
         int capacity;
         long total;
         if (request.Action == "upgrade")
@@ -37,7 +40,11 @@ public sealed class ShipyardService(IGameStore store, TimeProvider clock)
         {
             if (request.Quantity != 1 || player.HullId == hull.Id)
                 throw new GameRuleException("invalid_purchase", "Choose a different hull to purchase.");
-            capacity = hull.StartingHolds;
+            // Additional holds are owned equipment; transfer them along with cargo.
+            var additionalHolds = Math.Max(0, player.Capacity - player.Hull.StartingHolds);
+            capacity = hull.StartingHolds + additionalHolds;
+            if (capacity > hull.MaximumHolds)
+                throw new GameRuleException("upgrades_would_not_fit", "This hull cannot carry all your installed cargo holds. Choose a larger ship; no equipment has been removed.");
             total = hull.Price;
         }
         else throw new GameRuleException("invalid_action", "Choose a ship purchase or cargo upgrade.");
@@ -71,6 +78,7 @@ public sealed class ShipyardService(IGameStore store, TimeProvider clock)
         // Settle recovery at the old hull's rate; a change cannot retroactively earn energy.
         game.Player.RecoverEnergy(now);
         if (game.Player.HullId != quote.HullId) game.Player.EnergyAt = now;
+        // Refit the existing ship record, preserving every owned supply and pilot setting.
         game.Player.HullId = quote.HullId;
         game.Player.Capacity = quote.ResultingCapacity;
         game.Player.Credits -= quote.ExpectedTotal;

@@ -20,6 +20,10 @@ public sealed partial class SqliteGameStore
         using (var query = Command(connection, transaction, "SELECT player_id,commodity,quantity FROM cargo WHERE game_id=$game", ("$game", gameId.ToString())))
         using (var rows = query.ExecuteReader())
             while (rows.Read()) byId[rows.GetString(0)].Cargo.Add(rows.GetString(1), rows.GetInt32(2));
+        using (var query = Command(connection, transaction, "SELECT player_id,state FROM vessel_state WHERE game_id=$game", ("$game", gameId.ToString())))
+        using (var rows = query.ExecuteReader())
+            while (rows.Read()) if (byId.TryGetValue(rows.GetString(0), out var owner))
+                owner.Vessel = JsonSerializer.Deserialize<VesselState>(rows.GetString(1)) ?? throw new InvalidDataException("Invalid vessel state.");
         return pilots.Select(p => ProgressionRules.Value(p.Player) with { Pilot = p.Name, PilotId = p.Id })
             .OrderByDescending(p => p.NetWorth).ThenBy(p => p.Pilot, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.PilotId, StringComparer.Ordinal)
             .Select((p, index) => p with { Rank = index + 1 }).ToArray();

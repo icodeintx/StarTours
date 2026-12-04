@@ -32,6 +32,7 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
 
     private void Initialize(SqliteConnection connection)
     {
+        var migrating = true;
         // Snapshot existing saves before schema changes, including committed WAL contents.
         using (var exists = connection.CreateCommand())
         {
@@ -41,10 +42,14 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
                 using var current = connection.CreateCommand();
                 current.CommandText = "SELECT COALESCE(MAX(version),0) FROM schema_versions";
                 var existingVersion = Convert.ToInt32(current.ExecuteScalar(), CultureInfo.InvariantCulture);
-                if (existingVersion is > 0 and < 10)
-                    CreateSnapshot(connection, $"schema-{existingVersion}-before-10");
+                migrating = existingVersion < 11;
+                if (existingVersion is > 0 and < 11)
+                    CreateSnapshot(connection, $"schema-{existingVersion}-before-11");
             }
         }
+        // SQLite requires foreign keys disabled outside a transaction when rebuilding a referenced table.
+        // All keys are verified before commit and enforcement is restored before accepting game operations.
+        if (migrating) { using var pragma = connection.CreateCommand(); pragma.CommandText = "PRAGMA foreign_keys=OFF"; pragma.ExecuteNonQuery(); }
         using var transaction = connection.BeginTransaction(deferred: false);
         using var tableCheck = Command(connection, transaction, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='schema_versions'");
         var version = 0;
@@ -53,8 +58,8 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
             using var current = Command(connection, transaction, "SELECT COALESCE(MAX(version),0) FROM schema_versions");
             version = Convert.ToInt32(current.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
-        if (version > 10) throw new InvalidDataException("This save was created by a newer game version.");
-        string[] migrations = ["001_Navigation.sql", "002_PlanetLanding.sql", "003_PlanetTrading.sql", "004_Shipyard.sql", "005_Progression.sql", "006_Accounts.sql", "007_PlanetProducts.sql", "008_TenCommodityEconomy.sql", "009_DealerBargaining.sql", "010_PilotSettings.sql"];
+        if (version > 11) throw new InvalidDataException("This save was created by a newer game version.");
+        string[] migrations = ["001_Navigation.sql", "002_PlanetLanding.sql", "003_PlanetTrading.sql", "004_Shipyard.sql", "005_Progression.sql", "006_Accounts.sql", "007_PlanetProducts.sql", "008_TenCommodityEconomy.sql", "009_DealerBargaining.sql", "010_PilotSettings.sql", "011_Fleet.sql"];
         for (var index = version; index < migrations.Length; index++)
         {
             using var resource = typeof(SqliteGameStore).Assembly.GetManifestResourceStream($"StarTours.Infrastructure.Migrations.{migrations[index]}")
@@ -74,11 +79,19 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
         using var pilotCheck = Command(connection, transaction, "SELECT COUNT(*) FROM player_state WHERE game_id=$id AND player_id=$pilot", ("$id", universe.Id.ToString()));
         if (Convert.ToInt32(pilotCheck.ExecuteScalar(), CultureInfo.InvariantCulture) == 0)
         {
-            var starter = new Player { EnergyAt = clock.GetUtcNow() };
+            var starter = new Player { EnergyAt = clock.GetUtcNow(), Vessel = new() { ProtectionUntil = clock.GetUtcNow().AddHours(2) } };
             starter.AddEvent(clock.GetUtcNow(), "Navigation online. Welcome to Sol Anchorage, Captain.");
             SavePlayer(connection, transaction, new GameDocument { Universe = universe, Player = starter, PlayerId = playerId });
         }
+        EnsureVessels(connection, transaction);
+        if (migrating)
+        {
+            using var keys = Command(connection, transaction, "PRAGMA foreign_key_check");
+            using var rows = keys.ExecuteReader();
+            if (rows.Read()) throw new InvalidDataException("Save migration failed foreign key verification; the transaction was rolled back.");
+        }
         transaction.Commit();
+        if (migrating) { using var pragma = connection.CreateCommand(); pragma.CommandText = "PRAGMA foreign_keys=ON"; pragma.ExecuteNonQuery(); }
     }
 
     public async Task<T> Read<T>(Func<GameDocument, T> read, CancellationToken cancellationToken = default)
@@ -108,10 +121,15 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
             // Acquire SQLite's write reservation before reading or validating a mutation.
             using var transaction = connection.BeginTransaction(deferred: false);
             var document = Load(connection, transaction);
+            var previousSector = document.Player.Sector;
             var previousReceipts = document.CommandReceipts.Keys.ToHashSet();
             var previousTrades = document.Trades.Select(x => x.RequestId).ToHashSet();
             var result = update(document);
+            // Combat retreat, escape-pod recovery, and navigation can all change location.
+            // Never persist the previous planet's markets under the arrival sector.
+            if (document.Player.Sector != previousSector) document.Markets.Clear();
             SavePlayer(connection, transaction, document);
+            SaveContacts(connection, transaction, document);
             Execute(connection, transaction, """
                 INSERT INTO pilot_settings VALUES($pilot,$center)
                 ON CONFLICT(player_id) DO UPDATE SET center_map_on_arrival=$center
@@ -245,7 +263,7 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
         return cachedUniverse;
     }
 
-    private GameDocument Load(SqliteConnection connection, SqliteTransaction transaction)
+    private GameDocument Load(SqliteConnection connection, SqliteTransaction transaction, bool contacts = true)
     {
         var universe = LoadUniverse(connection, transaction);
         var id = universe.Id;
@@ -292,6 +310,7 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
         using (var select = Command(connection, transaction, "SELECT request_id,sector,commodity,side,quantity,total,credits_after,happened_at FROM trade_ledger WHERE game_id=$id AND player_id=$pilot ORDER BY sequence DESC LIMIT 20", ("$id", id.ToString())))
         using (var rows = select.ExecuteReader()) while (rows.Read()) document.Trades.Add(new TradeRecord(Guid.Parse(rows.GetString(0)), rows.GetInt32(1),
             rows.GetString(2), rows.GetString(3), rows.GetInt32(4), rows.GetInt64(5), rows.GetInt64(6), DateTimeOffset.Parse(rows.GetString(7), CultureInfo.InvariantCulture)));
+        LoadFleet(connection, transaction, document, contacts);
         return document;
     }
 
@@ -341,6 +360,7 @@ public sealed partial class SqliteGameStore(string filePath, int sectorCount, in
             INSERT INTO player_state(game_id,player_id,sector,credits,capacity,energy,energy_at,landed,hull_id,tutorial_flags,tutorial_dismissed,ship_name,ship_name_assigned) VALUES($id,$pilot,$sector,$credits,$capacity,$energy,$at,$landed,$hull,$flags,$dismissed,$shipName,$named)
             ON CONFLICT(game_id,player_id) DO UPDATE SET sector=$sector,credits=$credits,capacity=$capacity,energy=$energy,energy_at=$at,landed=$landed,hull_id=$hull,tutorial_flags=$flags,tutorial_dismissed=$dismissed,ship_name=$shipName,ship_name_assigned=$named
             """, ("$id", id), ("$sector", player.Sector), ("$credits", player.Credits), ("$capacity", player.Capacity), ("$energy", player.Energy), ("$at", player.EnergyAt.ToString("O")), ("$landed", player.Landed ? 1 : 0), ("$hull", player.HullId), ("$flags", player.TutorialFlags), ("$dismissed", player.TutorialDismissed ? 1 : 0), ("$shipName", player.ShipName), ("$named", player.ShipNameAssigned ? 1 : 0));
+        SaveVessel(connection, transaction, game);
         using var discovery = Command(connection, transaction, "INSERT OR IGNORE INTO discoveries VALUES($id,$pilot,$sector)", ("$id", id), ("$sector", 0));
         discovery.Prepare();
         foreach (var number in player.Discovered) { discovery.Parameters["$sector"].Value = number; discovery.ExecuteNonQuery(); }

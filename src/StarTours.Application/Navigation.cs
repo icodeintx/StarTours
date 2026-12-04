@@ -11,9 +11,11 @@ public sealed class GameDocument
     public Dictionary<string, Market> Markets { get; set; } = new(StringComparer.Ordinal);
     public List<TradeRecord> Trades { get; set; } = [];
     public Dictionary<(int Sector, string Commodity), DealerBargaining> Bargaining { get; set; } = [];
+    public Dictionary<string, Player> Contacts { get; set; } = [];
+    public HashSet<string> ChangedContacts { get; set; } = [];
     public static GameDocument Create(int sectors, int seed, DateTimeOffset now)
     {
-        var player = new Player { EnergyAt = now };
+        var player = new Player { EnergyAt = now, Vessel = new() { ProtectionUntil = now.AddHours(2) } };
         player.AddEvent(now, "Navigation online. Welcome to Sol Anchorage, Captain.");
         return new GameDocument { Universe = UniverseGenerator.Generate(sectors, seed, now), Player = player };
     }
@@ -125,7 +127,7 @@ public sealed class NavigationService(IGameStore store, TimeProvider clock)
                     PlanetEconomy.Activity(x, game.Markets), x.SellsToPlayer ? CommodityCatalog.Get(x.Commodity).Inputs : [])).ToArray() : [],
             Map(game), game.Player.Events.TakeLast(12).Reverse().ToArray(),
             new(game.Player.HullId, game.Player.Hull.Name, game.Player.Hull.MaximumHolds, game.Player.Hull.JumpEnergy, game.Player.Hull.RecoveryMinutes,
-                game.Player.ShipName, game.Player.CenterMapOnArrival, game.Player.ShipNameAssigned),
+                game.Player.ShipName, game.Player.CenterMapOnArrival, game.Player.ShipNameAssigned, game.Player.Vessel.Destroyed, game.Player.Vessel.Integrity),
             new(game.Player.Landed && game.Player.Sector == 1, ShipCatalog.Hulls), ProgressionRules.Tutorial(game, now),
             CommodityCatalog.All, game.Universe.GenerationVersion >= 5);
     }

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-labelledby="title desc">
+<title id="title">Merchant hull</title><desc id="desc">Original top-down spacecraft illustration with armored panels, glowing engines, and a #d0b4ff navigation accent.</desc>
+<defs><linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9bac9"/><stop offset=".45" stop-color="#42566b"/><stop offset="1" stop-color="#18283b"/></linearGradient>
+<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#26394d"/><stop offset=".5" stop-color="#728698"/><stop offset="1" stop-color="#1b2b3c"/></linearGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop stop-color="#d5ffff"/><stop offset=".3" stop-color="#d0b4ff" stop-opacity=".9"/><stop offset="1" stop-color="#d0b4ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#d0b4ff" stop-opacity=".14"/><stop offset="1" stop-color="#09121e" stop-opacity="0"/></radialGradient></defs>
+<rect width="480" height="260" fill="#09121e"/><ellipse cx="240" cy="133" rx="218" ry="130" fill="url(#halo)"/>
+<g stroke="#294056" opacity=".4" fill="none"><ellipse cx="240" cy="133" rx="191" ry="101"/><path d="M25 133H455M240 8V253" stroke-dasharray="3 9"/></g>
+<g fill="#bddae9" opacity=".45">
+<circle cx="91" cy="54" r="1.2"/>
+<circle cx="180" cy="101" r="0.6"/>
+<circle cx="269" cy="148" r="0.6"/>
+<circle cx="358" cy="195" r="1.2"/>
+<circle cx="447" cy="242" r="0.6"/>
+<circle cx="86" cy="49" r="0.6"/>
+<circle cx="175" cy="96" r="1.2"/>
+<circle cx="264" cy="143" r="0.6"/>
+<circle cx="353" cy="190" r="0.6"/>
+<circle cx="442" cy="237" r="1.2"/>
+<circle cx="81" cy="44" r="0.6"/>
+<circle cx="170" cy="91" r="0.6"/>
+<circle cx="259" cy="138" r="1.2"/>
+<circle cx="348" cy="185" r="0.6"/>
+<circle cx="437" cy="232" r="0.6"/>
+<circle cx="76" cy="39" r="1.2"/>
+<circle cx="165" cy="86" r="0.6"/>
+<circle cx="254" cy="133" r="0.6"/>
+</g><g stroke="#a6bfcd" stroke-width="1.3" stroke-linejoin="round">
+<path d="M167.0 141H240V166H167.0Z" fill="#344a5d"/><rect x="153" y="131" width="28" height="83" rx="9" fill="url(#pod)"/><path d="M157 214H177L167.0 260Z" fill="url(#flame)" stroke="none"/><path d="M158 145H176" stroke="#d0b4ff" stroke-width="3"/>
+<path d="M313.0 141H240V166H313.0Z" fill="#344a5d"/><rect x="299" y="131" width="28" height="83" rx="9" fill="url(#pod)"/><path d="M303 214H323L313.0 260Z" fill="url(#flame)" stroke="none"/><path d="M304 145H322" stroke="#d0b4ff" stroke-width="3"/>
+<path d="M213 36 267 36 298 86 316 166 293 211 187 211 164 166 182 86Z" fill="url(#hull)"/><path d="M240 39 251 83 240 104 229 83Z" fill="#091e2d" stroke="#d0b4ff"/><path d="M240 106V207" stroke="#c8d9e3" opacity=".55"/><path d="M220 201H260L254 218H226Z" fill="#14283a"/><path d="M226 216H254L247 260H233Z" fill="url(#flame)" stroke="none"/>
+<rect x="178" y="97" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 101H213" stroke="#d0b4ff" opacity=".65"/>
+<rect x="249" y="97" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 101H284" stroke="#d0b4ff" opacity=".65"/>
+<rect x="178" y="116" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 120H213" stroke="#d0b4ff" opacity=".65"/>
+<rect x="249" y="116" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 120H284" stroke="#d0b4ff" opacity=".65"/>
+<rect x="178" y="135" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 139H213" stroke="#d0b4ff" opacity=".65"/>
+<rect x="249" y="135" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 139H284" stroke="#d0b4ff" opacity=".65"/>
+<path d="M231 116H249V144H231Z" fill="#14273b"/><path d="M235 122H245M235 129H245M235 136H245" stroke="#d0b4ff"/><circle cx="240" cy="173" r="5" fill="#d0b4ff" stroke="none"/></g></svg>

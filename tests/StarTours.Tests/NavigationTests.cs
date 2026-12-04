@@ -345,7 +345,7 @@ public sealed partial class NavigationTests : IDisposable
                 return 0;
             });
         }
-        Assert.Single(Directory.GetFiles(Path.Combine(directory, "backups"), $"schema-{legacyVersion}-before-10-*.db"));
+        Assert.Single(Directory.GetFiles(Path.Combine(directory, "backups"), $"schema-{legacyVersion}-before-11-*.db"));
         if (!state.Landed) Assert.True((await service.Land(new FlightRequest(state.GameId, Guid.NewGuid(), 1), default)).Landed);
         using var again = new SqliteGameStore(legacyPath, 250, 999, new FixedClock(Now));
         Assert.True((await new NavigationService(again, new FixedClock(Now)).State(default)).Landed);

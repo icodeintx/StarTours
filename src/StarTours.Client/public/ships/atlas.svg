@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-labelledby="title desc">
+<title id="title">Atlas hull</title><desc id="desc">Original top-down spacecraft illustration with armored panels, glowing engines, and a #f2ce76 navigation accent.</desc>
+<defs><linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9bac9"/><stop offset=".45" stop-color="#42566b"/><stop offset="1" stop-color="#18283b"/></linearGradient>
+<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#26394d"/><stop offset=".5" stop-color="#728698"/><stop offset="1" stop-color="#1b2b3c"/></linearGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop stop-color="#d5ffff"/><stop offset=".3" stop-color="#f2ce76" stop-opacity=".9"/><stop offset="1" stop-color="#f2ce76" stop-opacity="0"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f2ce76" stop-opacity=".14"/><stop offset="1" stop-color="#09121e" stop-opacity="0"/></radialGradient></defs>
+<rect width="480" height="260" fill="#09121e"/><ellipse cx="240" cy="133" rx="218" ry="130" fill="url(#halo)"/>
+<g stroke="#294056" opacity=".4" fill="none"><ellipse cx="240" cy="133" rx="191" ry="101"/><path d="M25 133H455M240 8V253" stroke-dasharray="3 9"/></g>
+<g fill="#bddae9" opacity=".45">
+<circle cx="148" cy="87" r="1.2"/>
+<circle cx="237" cy="134" r="0.6"/>
+<circle cx="326" cy="181" r="0.6"/>
+<circle cx="415" cy="228" r="1.2"/>
+<circle cx="54" cy="35" r="0.6"/>
+<circle cx="143" cy="82" r="0.6"/>
+<circle cx="232" cy="129" r="1.2"/>
+<circle cx="321" cy="176" r="0.6"/>
+<circle cx="410" cy="223" r="0.6"/>
+<circle cx="49" cy="30" r="1.2"/>
+<circle cx="138" cy="77" r="0.6"/>
+<circle cx="227" cy="124" r="0.6"/>
+<circle cx="316" cy="171" r="1.2"/>
+<circle cx="405" cy="218" r="0.6"/>
+<circle cx="44" cy="25" r="0.6"/>
+<circle cx="133" cy="72" r="1.2"/>
+<circle cx="222" cy="119" r="0.6"/>
+<circle cx="311" cy="166" r="0.6"/>
+</g><g stroke="#a6bfcd" stroke-width="1.3" stroke-linejoin="round">
+<path d="M98.0 121H240V146H98.0Z" fill="#344a5d"/><rect x="79" y="111" width="38" height="114" rx="9" fill="url(#pod)"/><path d="M83 225H113L98.0 260Z" fill="url(#flame)" stroke="none"/><path d="M84 125H112" stroke="#f2ce76" stroke-width="3"/>
+<path d="M382.0 121H240V146H382.0Z" fill="#344a5d"/><rect x="363" y="111" width="38" height="114" rx="9" fill="url(#pod)"/><path d="M367 225H397L382.0 260Z" fill="url(#flame)" stroke="none"/><path d="M368 125H396" stroke="#f2ce76" stroke-width="3"/>
+<path d="M211 16 269 16 289 53 322 72 346 137 325 228 155 228 134 137 158 72 191 53Z" fill="url(#hull)"/><path d="M240 39 251 83 240 104 229 83Z" fill="#091e2d" stroke="#f2ce76"/><path d="M240 106V207" stroke="#c8d9e3" opacity=".55"/><path d="M220 201H260L254 218H226Z" fill="#14283a"/><path d="M226 216H254L247 260H233Z" fill="url(#flame)" stroke="none"/>
+<rect x="178" y="97" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 101H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="97" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 101H284" stroke="#f2ce76" opacity=".65"/>
+<rect x="178" y="116" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 120H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="116" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 120H284" stroke="#f2ce76" opacity=".65"/>
+<rect x="178" y="135" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 139H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="135" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 139H284" stroke="#f2ce76" opacity=".65"/>
+<rect x="178" y="154" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 158H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="154" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 158H284" stroke="#f2ce76" opacity=".65"/>
+<rect x="178" y="173" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 177H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="173" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 177H284" stroke="#f2ce76" opacity=".65"/>
+<rect x="178" y="192" width="43" height="14" rx="2" fill="#1d3246"/><path d="M182 196H213" stroke="#f2ce76" opacity=".65"/>
+<rect x="249" y="192" width="43" height="14" rx="2" fill="#1d3246"/><path d="M253 196H284" stroke="#f2ce76" opacity=".65"/>
+<path d="M231 116H249V144H231Z" fill="#14273b"/><path d="M235 122H245M235 129H245M235 136H245" stroke="#f2ce76"/><circle cx="240" cy="173" r="5" fill="#f2ce76" stroke="none"/></g></svg>

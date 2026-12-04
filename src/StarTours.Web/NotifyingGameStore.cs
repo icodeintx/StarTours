@@ -4,7 +4,7 @@ namespace StarTours.Web;
 
 // Notification delivery is deliberately outside the store transaction. A failed hint must
 // never turn a committed purchase into an HTTP error or cause the caller to replay it.
-public sealed record CommitNotice(Guid GameId, string PilotId, int Sector, bool MarketChanged);
+public sealed record CommitNotice(Guid GameId, string PilotId, int Sector, bool MarketChanged, string[]? AffectedPilots = null);
 public interface IGameNotifications { Task Committed(CommitNotice notice); }
 
 public sealed class NotifyingGameStore(IGameStore inner, IGameNotifications notifications,
@@ -22,10 +22,12 @@ public sealed class NotifyingGameStore(IGameStore inner, IGameNotifications noti
             var trades = game.Trades.Count;
             var dismissed = game.Player.TutorialDismissed;
             var settings = (game.Player.ShipName, game.Player.CenterMapOnArrival);
+            var vessel = System.Text.Json.JsonSerializer.Serialize(game.Player.Vessel);
             var value = update(game);
             if (receipts != game.CommandReceipts.Count || trades != game.Trades.Count || dismissed != game.Player.TutorialDismissed ||
-                settings != (game.Player.ShipName, game.Player.CenterMapOnArrival))
-                notice = new(game.Universe.Id, game.PlayerId, game.Player.Sector, trades != game.Trades.Count);
+                settings != (game.Player.ShipName, game.Player.CenterMapOnArrival) || vessel != System.Text.Json.JsonSerializer.Serialize(game.Player.Vessel) || game.ChangedContacts.Count > 0)
+                notice = new(game.Universe.Id, game.PlayerId, game.Player.Sector, trades != game.Trades.Count,
+                    game.ChangedContacts.Where(id => !id.StartsWith("npc:", StringComparison.Ordinal)).ToArray());
             return value;
         }, ct);
         if (notice is not null)

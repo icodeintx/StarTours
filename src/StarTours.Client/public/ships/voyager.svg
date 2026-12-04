@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-labelledby="title desc">
+<title id="title">Voyager hull</title><desc id="desc">Original top-down spacecraft illustration with armored panels, glowing engines, and a #91f0cd navigation accent.</desc>
+<defs><linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9bac9"/><stop offset=".45" stop-color="#42566b"/><stop offset="1" stop-color="#18283b"/></linearGradient>
+<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#26394d"/><stop offset=".5" stop-color="#728698"/><stop offset="1" stop-color="#1b2b3c"/></linearGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop stop-color="#d5ffff"/><stop offset=".3" stop-color="#91f0cd" stop-opacity=".9"/><stop offset="1" stop-color="#91f0cd" stop-opacity="0"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#91f0cd" stop-opacity=".14"/><stop offset="1" stop-color="#09121e" stop-opacity="0"/></radialGradient></defs>
+<rect width="480" height="260" fill="#09121e"/><ellipse cx="240" cy="133" rx="218" ry="130" fill="url(#halo)"/>
+<g stroke="#294056" opacity=".4" fill="none"><ellipse cx="240" cy="133" rx="191" ry="101"/><path d="M25 133H455M240 8V253" stroke-dasharray="3 9"/></g>
+<g fill="#bddae9" opacity=".45">
+<circle cx="72" cy="43" r="1.2"/>
+<circle cx="161" cy="90" r="0.6"/>
+<circle cx="250" cy="137" r="0.6"/>
+<circle cx="339" cy="184" r="1.2"/>
+<circle cx="428" cy="231" r="0.6"/>
+<circle cx="67" cy="38" r="0.6"/>
+<circle cx="156" cy="85" r="1.2"/>
+<circle cx="245" cy="132" r="0.6"/>
+<circle cx="334" cy="179" r="0.6"/>
+<circle cx="423" cy="226" r="1.2"/>
+<circle cx="62" cy="33" r="0.6"/>
+<circle cx="151" cy="80" r="0.6"/>
+<circle cx="240" cy="127" r="1.2"/>
+<circle cx="329" cy="174" r="0.6"/>
+<circle cx="418" cy="221" r="0.6"/>
+<circle cx="57" cy="28" r="1.2"/>
+<circle cx="146" cy="75" r="0.6"/>
+<circle cx="235" cy="122" r="0.6"/>
+</g><g stroke="#a6bfcd" stroke-width="1.3" stroke-linejoin="round">
+<path d="M204.0 167H240V192H204.0Z" fill="#344a5d"/><rect x="193" y="157" width="22" height="65" rx="9" fill="url(#pod)"/><path d="M197 222H211L204.0 260Z" fill="url(#flame)" stroke="none"/><path d="M198 171H210" stroke="#91f0cd" stroke-width="3"/>
+<path d="M276.0 167H240V192H276.0Z" fill="#344a5d"/><rect x="265" y="157" width="22" height="65" rx="9" fill="url(#pod)"/><path d="M269 222H283L276.0 260Z" fill="url(#flame)" stroke="none"/><path d="M270 171H282" stroke="#91f0cd" stroke-width="3"/>
+<path d="M240 16 263 101 337 142 377 206 317 189 270 159 265 221 215 221 210 159 163 189 103 206 143 142 217 101Z" fill="url(#hull)"/><path d="M240 39 251 83 240 104 229 83Z" fill="#091e2d" stroke="#91f0cd"/><path d="M240 106V207" stroke="#c8d9e3" opacity=".55"/><path d="M220 201H260L254 218H226Z" fill="#14283a"/><path d="M226 216H254L247 260H233Z" fill="url(#flame)" stroke="none"/>
+<path d="M209 119 225 137 224 176 202 162ZM271 119 255 137 256 176 278 162Z" fill="#253d53"/><path d="M211 140 220 148M269 140 260 148" stroke="#91f0cd" stroke-width="3"/>
+<path d="M231 116H249V144H231Z" fill="#14273b"/><path d="M235 122H245M235 129H245M235 136H245" stroke="#91f0cd"/><circle cx="240" cy="173" r="5" fill="#91f0cd" stroke="none"/></g></svg>

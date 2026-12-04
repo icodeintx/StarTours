@@ -23,6 +23,10 @@ Profits let you expand your cargo capacity and buy better ships. Balance your ca
 
 See [feature status](docs/FEATURE_STATUS.md), [economy details](docs/TEN_COMMODITY_ECONOMY.md), and [the backlog](docs/BACKLOG.md) for scope and remaining work.
 
+## Fleet and combat
+
+Eight illustrated ship classes offer different cargo, travel, and defense capacities. Return to Terra to bank your earnings, buy fighters and marines, install protection and sensors, replenish cloak power, and repair damage. Set standing orders before parking: other captains and NPC pirates can attack, including while you are offline. Cloaking helps conceal your ship, and paid docking provides protection. Defeat can cost supplies or the entire ship; bank deposits survive. See [fleet and combat](docs/FLEET_AND_COMBAT.md) for the rules and current playtesting values.
+
 ## Run locally
 
 Star Tours is built with Angular, ASP.NET Core, and SQLite.

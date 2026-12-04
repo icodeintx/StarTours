@@ -4,6 +4,8 @@ Updated: December 4, 2026
 
 The current build supports invitation-only accounts and independent pilots sharing a universe and planetary markets. Hosting remains Development/loopback-only. SignalR browser/server updates, local presence, and HTTP reconciliation are implemented and verified by the passing core browser journey; public release checks remain pending. The [backlog](BACKLOG.md) tracks remaining work; the [implementation plan](VERSION_1_IMPLEMENTATION_PLAN.md) defines the full version 1 target.
 
+The fleet increment adds [Terra banking, military outfitting, eight illustrated hulls, cloaking, and combat](FLEET_AND_COMBAT.md). Combat balance is entering playtesting.
+
 ## Implemented features
 
 | Area | Available now |
@@ -141,7 +143,7 @@ Login token recovery is implemented and tested: fresh context before login, one 
 
 Startup regression coverage instantiates the actual cockpit component with real Angular signals and simulated HTTP responses. It verifies the signed-out login state, restored initial-password sessions, and login token renewal through initial-password setup. These tests reproduced and now prevent a null-presence callback crash during pilot/session cleanup. Broader manual visual review remains pending.
 
-Map interaction tests exercise the actual cockpit component: camera/zoom persistence through manual and automatic travel, coordinate-correct pointer dragging/capture, cursor-anchored wheel zoom and limits, Center/Reset, keyboard panning, and new-game/pilot cleanup. The browser journey also includes wheel/drag/sector-only checks and passed in the user’s normal PowerShell environment.
+Map interaction tests exercise the actual cockpit component: camera/zoom persistence through manual and automatic travel, coordinate-correct pointer dragging/capture, cursor-anchored wheel zoom and limits, Center/Reset, keyboard panning, and new-game/pilot cleanup. The browser journey also includes wheel/drag/sector-only checks and passed in the userâ€™s normal PowerShell environment.
 
 Random market configurations use generation version 3 and persist before discovery. Schema 7 converts existing planet types to explicit product directions and preserves any saved market overrides; existing worlds are not rerolled. Tests verify deterministic variety at 250/1,000/10,000 sectors, persistence for unvisited planets and across pilots, supported/unsupported trades, and migration of stock/prices/revisions, account identity, and progress. New random layouts require a newly created universe; an existing game is never reset automatically.
 
