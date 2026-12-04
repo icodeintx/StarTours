@@ -291,6 +291,25 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
     const orders = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
     assert.equal(orders.order, 'hold');
+    t.diagnostic('Checking contextual help and unambiguous surrender/retreat explanations.');
+    assert.equal(await owner.getByLabel('Attempt escape at hull integrity', { exact: true }).count(), 0);
+    const hullHelp = owner.getByRole('button', { name: 'About hull integrity', exact: true });
+    await hullHelp.focus();
+    await visible(owner.getByRole('tooltip').filter({ hasText: 'remaining structural condition' }));
+    await hullHelp.press('Escape');
+    await owner.waitForFunction(() => !document.querySelector('.help-popover:popover-open'));
+    await owner.getByRole('radio', { name: 'Surrender cargo', exact: true }).check();
+    await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
+    const orderReview = owner.locator('#fleet-review-orders-');
+    await visible(orderReview.getByText(/^Surrender cargo:/));
+    assert.doesNotMatch(await orderReview.textContent(), /30%|threshold|retreat/i);
+    await owner.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await owner.getByRole('radio', { name: 'Attempt retreat', exact: true }).check();
+    await visible(owner.getByLabel('Attempt escape at hull integrity', { exact: true }));
+    await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
+    await visible(orderReview.getByText(/30% of the hull remains/));
+    await owner.getByRole('button', { name: 'Cancel', exact: true }).click();
+
     await command(owner, 'trade');
     const saved = await state(owner);
     await owner.reload(); await live(owner);

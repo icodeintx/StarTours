@@ -723,3 +723,19 @@ test('inline fleet errors retain the same order for uncertain retries and show c
     assert.equal(app.fleetFeedbackFor('bank'), '');
   });
 });
+
+
+test('defensive confirmations describe only the selected response and explain remaining hull for retreat', async () => {
+  await withApp(async () => anonymous('initial'), async app => {
+    app.applyState(gameState()); app.fleet.set(fleetFixture());
+    app.prepareFleet('orders', '', 0, '', 'surrender', 30);
+    const surrender = app.fleetReview('orders');
+    assert.match(surrender, /^Surrender cargo:/); assert.doesNotMatch(surrender, /30%|threshold|retreat/i);
+    app.prepareFleet('orders', '', 0, '', 'hold', 30);
+    const hold = app.fleetReview('orders');
+    assert.match(hold, /^Hold position:/); assert.match(hold, /destroyed/); assert.doesNotMatch(hold, /30%|surrender|retreat/i);
+    app.prepareFleet('orders', '', 0, '', 'retreat', 30);
+    const retreat = app.fleetReview('orders');
+    assert.match(retreat, /at or below 30%/); assert.match(retreat, /30% of the hull remains/); assert.match(retreat, /Requires 1 travel energy/);
+  });
+});

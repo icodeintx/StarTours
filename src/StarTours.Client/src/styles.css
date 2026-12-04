@@ -296,3 +296,14 @@ app-fleet-review:focus { outline:2px solid #72b8c3; outline-offset:3px; border-r
 }
 
 .outfitter-table app-fleet-review { max-width:min(760px, calc(100vw - 80px)); }
+
+app-help-tip { display:inline-block; vertical-align:middle; margin-left:6px; }
+.help-tip { display:inline-flex; vertical-align:middle; }
+.help-tip-button { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; min-width:22px; padding:0; border:1px solid #688aa4; border-radius:50%; background:#102638; color:#b9d9eb; font-size:13px; font-weight:600; cursor:help; }
+.help-tip-button:hover,.help-tip-button:focus-visible { border-color:#e3bd7b; color:#ffe0aa; outline:2px solid #b68b51; outline-offset:2px; }
+.help-popover { position:fixed; inset:auto; margin:0; width:min(300px, calc(100vw - 24px)); padding:13px 15px; border:1px solid #8babc3; border-radius:6px; background:#132b3c; color:#e2edf6; box-shadow:0 8px 25px #0009; font:13px/1.65 Inter,Segoe UI,sans-serif; text-align:left; white-space:normal; }
+.fleet-field-title { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+.retreat-setting { max-width:490px; }
+.retreat-setting .market-help { margin:8px 0 0; }
+.retreat-percentage { display:flex; align-items:center; gap:10px; color:#bad0e2; font-size:13px; }
+.defense-table .defense-choice { display:inline-flex; }
