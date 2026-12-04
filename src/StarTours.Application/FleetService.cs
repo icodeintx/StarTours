@@ -142,7 +142,7 @@ public sealed class FleetService(IGameStore store, TimeProvider clock)
     private static void Terra(Player p) { if (!p.Landed || p.Sector != 1) throw new GameRuleException("terra_required", "Land on Terra for banking, military supplies, repairs, or safe docking."); }
     private static void Space(Player p) { if (p.Landed) throw new GameRuleException("ship_landed", "Launch before scanning or attacking."); }
     private static void Amount(long q) { if (q is < 1 or > 1_000_000_000) throw new GameRuleException("invalid_quantity", "Choose a positive whole quantity up to 1,000,000,000."); }
-    private static void Pay(Player p, long cost) { if (p.Credits < cost) throw new GameRuleException("insufficient_credits", "You do not have enough carried credits."); p.Credits -= cost; }
+    private static void Pay(Player p, long cost) { if (p.Credits < cost) throw new GameRuleException("insufficient_credits", "You do not have enough onboard credits."); p.Credits -= cost; }
     private static void Limit(int current, int q, int maximum) { if (current + (long)q > maximum) throw new GameRuleException("equipment_limit", "That order exceeds this ship's capacity."); }
     private static void SpendEnergy(Player p, int amount) { if (p.Energy < amount) throw new GameRuleException("no_energy", $"This action needs {amount} energy. Automatic defense still works without energy."); p.Energy -= amount; }
 

@@ -6,9 +6,19 @@ This update adds the fleet and combat path discussed during playtesting. It keep
 
 Land on Terra in sector 1, then open **Fleet & Bank** (or enter `fleet`, `bank`, or `outfitter`). Only Terra sells military supplies, cloak power, and repairs. Banking and safe-docking reservations also require landing there. All orders have a confirmation and a persistent request ID, including retries after an uncertain response.
 
-Deposits are separate from carried credits, survive destruction, and count toward net worth. Withdraw money at Terra to spend it. No interest, remote transfers, or credit creation is offered. Accounts and invitations survive universe resets; bank balances and military progression belong to the universe and reset with it.
+Deposits are separate from onboard credits, survive destruction, and count toward net worth. Withdraw money at Terra to spend it. No interest, remote transfers, or credit creation is offered. Accounts and invitations survive universe resets; bank balances and military progression belong to the universe and reset with it.
 
 Fighters cost 150 CR each; marines 100 CR. Shield, armor, sensor, and cloak levels cost 4,000 / 3,000 / 5,000 / 8,000 CR respectively. Each level consumes one equipment slot, up to three levels per device. Fighters and marines use separate hull capacities. Hull repairs cost 40 CR per integrity point. These are initial playtesting prices.
+
+## Fleet controls
+
+Defensive orders use a table with radio selections, descriptions, and a separate Active indicator for the saved setting. Choose an order, set the retreat threshold when applicable, and select **Review orders**.
+
+The retreat percentage is shown only for Attempt retreat and measures the hull condition remaining after an attack. For example, 30% attempts an escape at 30% or less remaining hull, provided enough jump energy is available. Surrender and Hold position confirmations explain their own consequences without a retreat threshold. Question-mark help buttons explain fleet stats, defensive orders, supplies, and docking on hover, keyboard focus, or tap; Escape dismisses the tooltip.
+
+The military outfitter lists every item in a table with owned/limit, unit price, per-item quantity, total cost, and **Review purchase**. Quantities are bounded by the ship's remaining capacity and available credits. Unavailable items explain their limiting condition.
+
+Banking, outfitting, standing orders, docking, cloak/scanning, replacement, and attacks each display their review beside the originating controls. Focus moves to that review and scrolls it into view. Confirmation is explicit; Cancel returns focus to the originating button. Completion and validation errors stay beside the same action. An uncertain network result retains the original order and exposes **Retry same fleet order**, without permitting a duplicate charge.
 
 ## Eight hulls
 
@@ -43,9 +53,9 @@ Beginner and replacement captains receive two hours of protection. Surviving tar
 
 Standing orders are **hold**, **retreat**, or **surrender**. Retreat thresholds range from 10–90 percent hull integrity; retreat needs the hull's jump energy. A successful retreat goes to an adjacent sector without revealing a route directory. Surrender preserves at least one hull-integrity point and permits cargo capture when the attacker wins boarding superiority. Holding position can result in destruction.
 
-Fighters determine engagement strength with bounded variation. Shields and armor reduce damage. Marines determine whether boarding succeeds. Boarding can remove 15–40 percent of each cargo item, capture ten percent of carried credits, cause marine casualties, and disable a shield level after heavy damage. Captured goods cannot exceed the attacker's free holds; excess lost goods are destroyed. Bank deposits are never loot. Fighter casualties and hull damage occur even without boarding.
+Fighters determine engagement strength with bounded variation. Shields and armor reduce damage. Marines determine whether boarding succeeds. Boarding can remove 15–40 percent of each cargo item, capture ten percent of onboard credits, cause marine casualties, and disable a shield level after heavy damage. Captured goods cannot exceed the attacker's free holds; excess lost goods are destroyed. Bank deposits are never loot. Fighter casualties and hull damage occur even without boarding.
 
-Zero hull integrity destroys the ship and all remaining carried credits, cargo, troops, and installed equipment. The captain's escape pod returns to Terra; discoveries and bank deposits survive. Commission a Courier using 2,500 CR of bank reserves. If reserves are insufficient, emergency recovery supplies a Courier and 1,000 CR working capital; the bank is retained. Each destruction permits one replacement, guarded by ship identity and an idempotent receipt. Register a permanent name for that new vessel.
+Zero hull integrity destroys the ship and all remaining onboard credits, cargo, troops, and installed equipment. The captain's escape pod returns to Terra; discoveries and bank deposits survive. Commission a Courier using 2,500 CR of bank reserves. If reserves are insufficient, emergency recovery supplies a Courier and 1,000 CR working capital; the bank is retained. Each destruction permits one replacement, guarded by ship identity and an idempotent receipt. Register a permanent name for that new vessel.
 
 ## NPC encounters and offline activity
 

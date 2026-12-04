@@ -266,21 +266,55 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     await command(owner, 'fleet');
     await visible(owner.getByRole('heading', { name: 'Terra bank', exact: true }));
     await owner.getByLabel('Bank amount', { exact: true }).fill('1000');
-    await owner.getByRole('button', { name: 'Preview deposit', exact: true }).click();
+    await owner.getByRole('button', { name: 'Review deposit', exact: true }).click();
+    await owner.waitForFunction(() => { const card = document.activeElement; const rect = card?.getBoundingClientRect(); return card?.id === 'fleet-review-bank-' && rect.top >= 0 && rect.bottom <= innerHeight; });
     const deposited = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
     assert.equal(deposited.bank, 1000);
-    await owner.getByRole('button', { name: 'Preview withdrawal', exact: true }).click();
+    await visible(owner.locator('#fleet-review-bank-').getByRole('status'));
+    await owner.getByRole('button', { name: 'Review withdrawal', exact: true }).click();
+    await owner.waitForFunction(() => document.activeElement?.id === 'fleet-review-bank-');
+    await owner.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await owner.waitForFunction(() => document.activeElement?.textContent === 'Review withdrawal');
+    await owner.getByRole('button', { name: 'Review withdrawal', exact: true }).click();
     const withdrawn = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
     assert.equal(withdrawn.bank, 0);
-    await owner.getByLabel('Military supply', { exact: true }).selectOption('fighters');
-    await owner.getByLabel('Supply quantity', { exact: true }).fill('2');
-    await owner.getByRole('button', { name: 'Preview supply purchase', exact: true }).click();
+    assert.equal(await owner.locator('.fleet-panel select').count(), 0);
+    assert.equal(await owner.locator('.outfitter-table tbody tr:not(.fleet-review-row)').count(), 8);
+    await owner.getByLabel('Fighters quantity', { exact: true }).fill('2');
+    await owner.getByRole('button', { name: 'Review Fighters purchase', exact: true }).click();
+    await owner.waitForFunction(() => document.activeElement?.id === 'fleet-review-outfitter-fighters');
+    const reviewRow = owner.locator('.fleet-review-row');
+    await visible(reviewRow.getByText(/Buy 2 Fighters for 300 CR/));
     const armed = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
     assert.equal(armed.fighters, 2);
-    await owner.getByLabel('Defensive order', { exact: true }).selectOption('hold');
-    await owner.getByRole('button', { name: 'Preview orders', exact: true }).click();
+    await owner.getByRole('radio', { name: 'Hold position', exact: true }).check();
+    await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
     const orders = await responseTo(owner, '/api/game/fleet', () => owner.getByRole('button', { name: 'Confirm fleet order', exact: true }).click());
     assert.equal(orders.order, 'hold');
+    t.diagnostic('Checking contextual help and unambiguous surrender/retreat explanations.');
+    assert.equal(await owner.getByLabel('Attempt escape at hull integrity', { exact: true }).count(), 0);
+    const hullHelp = owner.getByRole('button', { name: 'About hull integrity', exact: true });
+    await hullHelp.focus();
+    try { await visible(owner.getByRole('tooltip').filter({ hasText: 'remaining structural condition' })); }
+    catch (error) {
+      const details = await owner.evaluate(() => ({ focused: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.id,
+        tips: Array.from(document.querySelectorAll('.help-popover')).map(t => ({ text: t.textContent.slice(0,70), open: t.matches(':popover-open') })) }));
+      throw new Error('Keyboard help failed: ' + JSON.stringify(details) + '; page errors: ' + pageErrors.join('; '), { cause: error });
+    }
+    await hullHelp.press('Escape');
+    await owner.waitForFunction(() => !document.querySelector('.help-popover:popover-open'));
+    await owner.getByRole('radio', { name: 'Surrender cargo', exact: true }).check();
+    await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
+    const orderReview = owner.locator('#fleet-review-orders-');
+    await visible(orderReview.getByText(/^Surrender cargo:/));
+    assert.doesNotMatch(await orderReview.textContent(), /30%|threshold|retreat/i);
+    await owner.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await owner.getByRole('radio', { name: 'Attempt retreat', exact: true }).check();
+    await visible(owner.getByLabel('Attempt escape at hull integrity', { exact: true }));
+    await owner.getByRole('button', { name: 'Review orders', exact: true }).click();
+    await visible(orderReview.getByText(/30% of the hull remains/));
+    await owner.getByRole('button', { name: 'Cancel', exact: true }).click();
+
     await command(owner, 'trade');
     const saved = await state(owner);
     await owner.reload(); await live(owner);
