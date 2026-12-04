@@ -12,8 +12,8 @@ function moduleUrl(name) {
   if (urls.has(name)) return urls.get(name);
   let source = readFileSync(new URL('../src/StarTours.Client/src/' + name + '.ts', import.meta.url), 'utf8');
   source = source.replace(/from '(\.\/[^']+)'/g, (_, path) => 'from ' + JSON.stringify(moduleUrl(path.slice(2))));
+  source = source.replace("from '@angular/core'", 'from ' + JSON.stringify(pathToFileURL(require.resolve('@angular/core', { paths: [clientRoot] })).href));
   if (name === 'main') {
-    source = source.replace("from '@angular/core'", 'from ' + JSON.stringify(pathToFileURL(require.resolve('@angular/core', { paths: [clientRoot] })).href));
     source = source.replace("from '@microsoft/signalr'", 'from ' + JSON.stringify(pathToFileURL(require.resolve('@microsoft/signalr', { paths: [clientRoot] })).href));
     // Exercise the actual component with real Angular signals without mounting a DOM.
     source = source.replace("import { bootstrapApplication } from '@angular/platform-browser';", 'const bootstrapApplication = (..._args: unknown[]) => Promise.resolve();');
@@ -673,5 +673,53 @@ test('an uncertain trade preserves its request and an explicit retry uses the sa
     await app.acceptTrade(); assert.equal(requests.length, 1); assert.ok(app.pendingTrade());
     await app.acceptTrade(); assert.deepEqual(requests[1], requests[0]);
     assert.equal(app.pendingTrade(), null); assert.equal(app.state().credits, 9900);
+  });
+});
+
+
+function fleetFixture() {
+  return { gameId: 'game-1', vesselId: 'vessel-1', sector: 1, bank: 0, credits: 1000,
+    fighters: 18, fighterCapacity: 20, marines: 0, marineCapacity: 10, slots: 0, maximumSlots: 4,
+    shields: 0, armor: 0, sensors: 0, cloak: 0, charge: 0, integrity: 100, order: 'retreat', retreatAt: 30,
+    items: [{ id: 'fighters', name: 'Fighters', price: 150 }, { id: 'charge', name: 'Cloak power cell', price: 50 }], contacts: [] };
+}
+
+test('outfitter quantities respect funds, ship capacity, and cloak prerequisites, and edits invalidate the review', async () => {
+  await withApp(async () => anonymous('initial'), async app => {
+    app.applyState(gameState()); app.fleet.set(fleetFixture());
+    const item = app.fleet().items[0];
+    assert.equal(app.supplyMaximum(item), 2);
+    app.setSupplyQuantity('fighters', '3'); assert.equal(app.validSupplyQuantity(item), false);
+    app.setSupplyQuantity('fighters', '2'); assert.equal(app.validSupplyQuantity(item), true);
+    app.prepareFleet('buy', 'fighters', 2);
+    assert.match(app.fleetReview('outfitter', 'fighters'), /Buy 2 Fighters for 300 CR/);
+    assert.equal(app.fleetReview('bank'), '');
+    app.setSupplyQuantity('fighters', '1'); assert.equal(app.fleetProposal(), null);
+    app.fleet.set({ ...app.fleet(), credits: 100 }); assert.equal(app.supplyMaximum(item), 0);
+    assert.equal(app.supplyMaximum(app.fleet().items[1]), 0);
+    assert.equal(app.supplyUnavailable(app.fleet().items[1]), 'Install cloak first');
+  });
+});
+
+test('inline fleet errors retain the same order for uncertain retries and show completion beside the original action', async () => {
+  const posted = []; let attempt = 0;
+  await withApp(async (path, options) => {
+    if (path === '/api/session') return anonymous('initial');
+    if (path === '/api/game/state') return Response.json(gameState());
+    assert.equal(path, '/api/game/fleet'); posted.push(JSON.parse(options.body));
+    if (attempt++ === 0) throw new Error('Connection interrupted');
+    return Response.json({ ...fleetFixture(), fighters: 20, credits: 700 });
+  }, async app => {
+    app.applyState(gameState()); app.fleet.set(fleetFixture()); app.prepareFleet('buy', 'fighters', 2);
+    await app.confirmFleet();
+    assert.ok(app.pendingFleet()); assert.equal(app.fleetFeedbackError('outfitter', 'fighters'), true);
+    assert.match(app.fleetFeedbackFor('outfitter', 'fighters'), /Connection interrupted/);
+    app.cancelFleet(); assert.ok(app.pendingFleet(), 'Uncertain orders cannot be discarded');
+    await app.confirmFleet();
+    assert.equal(posted.length, 2); assert.deepEqual(posted[0], posted[1]);
+    assert.equal(app.pendingFleet(), null); assert.equal(app.fleetProposal(), null);
+    assert.equal(app.fleetFeedbackError('outfitter', 'fighters'), false);
+    assert.match(app.fleetFeedbackFor('outfitter', 'fighters'), /Order completed/);
+    assert.equal(app.fleetFeedbackFor('bank'), '');
   });
 });

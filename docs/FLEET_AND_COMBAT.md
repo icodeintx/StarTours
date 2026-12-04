@@ -10,6 +10,14 @@ Deposits are separate from carried credits, survive destruction, and count towar
 
 Fighters cost 150 CR each; marines 100 CR. Shield, armor, sensor, and cloak levels cost 4,000 / 3,000 / 5,000 / 8,000 CR respectively. Each level consumes one equipment slot, up to three levels per device. Fighters and marines use separate hull capacities. Hull repairs cost 40 CR per integrity point. These are initial playtesting prices.
 
+## Fleet controls
+
+Defensive orders use a table with radio selections, descriptions, and a separate Active indicator for the saved setting. Choose an order, set the retreat threshold when applicable, and select **Review orders**.
+
+The military outfitter lists every item in a table with owned/limit, unit price, per-item quantity, total cost, and **Review purchase**. Quantities are bounded by the ship's remaining capacity and available credits. Unavailable items explain their limiting condition.
+
+Banking, outfitting, standing orders, docking, cloak/scanning, replacement, and attacks each display their review beside the originating controls. Focus moves to that review and scrolls it into view. Confirmation is explicit; Cancel returns focus to the originating button. Completion and validation errors stay beside the same action. An uncertain network result retains the original order and exposes **Retry same fleet order**, without permitting a duplicate charge.
+
 ## Eight hulls
 
 | Hull | Price CR | Starting / max holds | Extra hold CR | Energy / jump | Minutes / energy | Fighters / marines | Slots | Signature |
