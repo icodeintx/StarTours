@@ -8,6 +8,59 @@ namespace StarTours.Tests;
 
 public sealed partial class NavigationTests
 {
+    [Fact]
+    public void Cloak_toggling_cannot_refill_partial_power_and_better_sensors_or_larger_signatures_help_detection()
+    {
+        var ship = new Player { Vessel = new() { Cloak = 3, CloakCharge = 1, CloakedAt = Now } };
+        ship.Vessel.Decloak(Now.AddMinutes(14));
+        ship.Vessel.CloakedAt = Now.AddMinutes(14);
+        Assert.False(ship.Vessel.IsCloaked(Now.AddMinutes(15)));
+        ship.Vessel.CloakCharge = 96; ship.Vessel.CloakElapsedSeconds = 0; ship.Vessel.CloakedAt = Now;
+        var weak = new Player(); var strong = new Player { Vessel = new() { Sensors = 3 } };
+        var weakDetections = Enumerable.Range(0, 100).Count(r => CombatRules.Detects(weak, ship, Now, true, r));
+        Assert.True(Enumerable.Range(0, 100).Count(r => CombatRules.Detects(strong, ship, Now, true, r)) > weakDetections);
+        ship.HullId = "atlas";
+        Assert.True(Enumerable.Range(0, 100).Count(r => CombatRules.Detects(weak, ship, Now, true, r)) > weakDetections);
+    }
+
+    [Fact]
+    public void Automatic_defenses_and_retreat_work_without_an_online_captain_but_retreat_requires_energy()
+    {
+        var universe = UniverseGenerator.Generate(250, 1992, Now);
+        Player Aggressor() => new() { Sector = 2, Vessel = new() { Fighters = 20, Order = "hold" } };
+        var protectedHull = new Player { Sector = 2, Energy = 0, Vessel = new() { Shields = 3, Armor = 3, Order = "hold" } };
+        CombatRules.Resolve(Aggressor(), protectedHull, universe, Now, 20, 20);
+        Assert.False(protectedHull.Vessel.Destroyed); Assert.InRange(protectedHull.Vessel.Integrity, 1, 99);
+        var escape = new Player { Sector = 2, Energy = 1, Vessel = new() { Order = "retreat" } };
+        CombatRules.Resolve(Aggressor(), escape, universe, Now, 20, 20);
+        Assert.NotEqual(2, escape.Sector); Assert.False(escape.Vessel.Destroyed); Assert.Equal(0, escape.Energy);
+        var stranded = new Player { Sector = 2, Energy = 0, Vessel = new() { Order = "retreat" } };
+        CombatRules.Resolve(Aggressor(), stranded, universe, Now, 20, 20);
+        Assert.True(stranded.Vessel.Destroyed);
+    }
+
+    [Fact]
+    public async Task Protected_targets_cannot_be_attacked_or_charged_and_docking_expires_with_time()
+    {
+        var clock = new AdvancingClock(Now);
+        using var attacker = new SqliteGameStore(Database, 250, 1992, clock, "hunter");
+        using var defender = new SqliteGameStore(Database, 250, 1992, clock, "docked");
+        await attacker.Read(g => 0); await defender.Read(g => 0);
+        await attacker.Update(g => { g.Player.Vessel.Fighters = 10; return 0; });
+        await defender.Update(g => { g.Player.Landed = true; g.Player.Vessel.ProtectionUntil = Now.AddSeconds(-1); return 0; });
+        var defenderService = new FleetService(defender, clock);
+        await defenderService.Execute(await defender.Read(g => FleetOrder(g, "dock", 1)));
+        var targetId = await defender.Read(g => g.Player.Vessel.Id);
+        var request = await attacker.Read(g => FleetOrder(g, "attack", item: targetId.ToString(), target: "docked"));
+        var attackService = new FleetService(attacker, clock);
+        Assert.Equal("target_protected", (await Assert.ThrowsAsync<GameRuleException>(() => attackService.Execute(request))).Code);
+        Assert.Equal(100, await attacker.Read(g => g.Player.Energy));
+        Assert.Equal(10_000, await attacker.Read(g => g.Player.Credits));
+        Assert.Equal(9800, (await defenderService.State()).Credits);
+        clock.Now = Now.AddDays(1).AddSeconds(1);
+        Assert.Null((await defenderService.State()).DockedUntil);
+    }
+
     private static FleetRequest FleetOrder(GameDocument g, string action, long quantity = 0, string item = "", string target = "") =>
         new(g.Universe.Id, Guid.NewGuid(), action, g.Player.Sector, g.Player.Vessel.Id, item, quantity, target);
 

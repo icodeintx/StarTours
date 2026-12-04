@@ -250,6 +250,8 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     assert.ok(current.credits > 10_000); assert.equal(current.usedHolds, 0);
     await command(owner, 'shipyard');
     t.diagnostic('Checking all eight hulls and their SVG artwork in Terra shipyard.');
+    await visible(owner.getByRole('heading', { name: 'Shipyard', exact: true }));
+    await owner.waitForFunction(() => document.querySelectorAll('.shipyard-hull').length === 8);
     assert.equal(await owner.locator('.shipyard-hull').count(), 8);
     for (const hull of current.shipyard.hulls) {
       const art = owner.getByRole('img', { name: hull.name + ' spacecraft', exact: true });

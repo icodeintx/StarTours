@@ -372,7 +372,7 @@ interface GameState {
                         </dl>
                         <form class="ship-settings-form" (submit)="saveShipSettings($event)">
                           <label for="ship-name">Ship name<input id="ship-name" name="shipName" required minlength="1" maxlength="32" [readOnly]="game.ship.nameAssigned === true" autocomplete="off" [value]="shipNameDraft()" (input)="shipNameDraft.set($any($event.target).value)" [disabled]="busy() || autoTravelling()" aria-describedby="ship-name-help"></label>
-                          <p id="ship-name-help" class="market-help">{{ game.ship.nameAssigned ? 'This name is permanent for this game, including hull purchases and upgrades.' : 'Choose 1–32 characters. Once saved, the name cannot be changed until the universe resets.' }}</p>
+                          <p id="ship-name-help" class="market-help">{{ game.ship.nameAssigned ? 'This name is permanent for this vessel, including hull purchases and upgrades.' : 'Choose 1–32 characters. Once saved, the name stays with this vessel. A replacement after destruction or a new universe permits a new name.' }}</p>
                           <label class="setting-checkbox"><input type="checkbox" [checked]="centerMapDraft()" (change)="centerMapDraft.set($any($event.target).checked)" [disabled]="busy() || autoTravelling()">Center the map on my ship after arrival</label>
                           <p class="market-help">Keeps your current zoom level. Your navigation preference follows your pilot across sessions and universe resets.</p>
                           <button class="flight-button" type="submit" [disabled]="busy() || autoTravelling()">{{ game.ship.nameAssigned ? 'Save navigation settings' : 'Name ship and save' }}</button>
@@ -860,7 +860,8 @@ class App {
     const previous = this.state();
     const changedLocation = !previous || previous.gameId !== state.gameId || previous.sector.number !== state.sector.number || previous.landed !== state.landed;
     this.state.set(state);
-    if (previous?.gameId !== state.gameId || previous?.sector.number !== state.sector.number) this.fleet.set(null);
+    if (previous?.gameId !== state.gameId || previous?.sector.number !== state.sector.number) { this.fleet.set(null); if (!this.pendingFleet()) this.fleetProposal.set(null); }
+    if (previous?.gameId !== state.gameId) { this.fleetProposal.set(null); this.pendingFleet.set(null); }
     if (this.activePanel() === 'fleet') void this.loadFleet();
     if (previous?.gameId !== state.gameId) this.viewportMap.set(null);
     if (!previous || previous.gameId !== state.gameId || !this.mapCamera()) this.resetMapView();
@@ -884,7 +885,7 @@ class App {
       this.selectedCommodity.set(state.markets.find(m => m.maximumQuantity > 0)?.commodity ?? state.markets[0]?.commodity ?? 'equipment');
       this.quantity.set(1);
     }
-    if ((!previous || previous.gameId !== state.gameId) && state.ship.nameAssigned === false) this.selectPanel('ship');
+    if ((!previous || previous.gameId !== state.gameId || previous.ship.destroyed && !state.ship.destroyed) && state.ship.nameAssigned === false) this.selectPanel('ship');
   }
   readonly stations: { id: Station; label: string }[] = [
     { id: 'navigation', label: 'Map' }, { id: 'trade', label: 'Trade' }, { id: 'shipyard', label: 'Shipyard' },
