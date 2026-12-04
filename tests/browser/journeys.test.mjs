@@ -295,7 +295,12 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     assert.equal(await owner.getByLabel('Attempt escape at hull integrity', { exact: true }).count(), 0);
     const hullHelp = owner.getByRole('button', { name: 'About hull integrity', exact: true });
     await hullHelp.focus();
-    await visible(owner.getByRole('tooltip').filter({ hasText: 'remaining structural condition' }));
+    try { await visible(owner.getByRole('tooltip').filter({ hasText: 'remaining structural condition' })); }
+    catch (error) {
+      const details = await owner.evaluate(() => ({ focused: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.id,
+        tips: Array.from(document.querySelectorAll('.help-popover')).map(t => ({ text: t.textContent.slice(0,70), open: t.matches(':popover-open') })) }));
+      throw new Error('Keyboard help failed: ' + JSON.stringify(details) + '; page errors: ' + pageErrors.join('; '), { cause: error });
+    }
     await hullHelp.press('Escape');
     await owner.waitForFunction(() => !document.querySelector('.help-popover:popover-open'));
     await owner.getByRole('radio', { name: 'Surrender cargo', exact: true }).check();

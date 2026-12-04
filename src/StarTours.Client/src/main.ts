@@ -557,11 +557,12 @@ class App {
   fleetReview(section: string, item = '') { const p = this.fleetProposal(); return p && this.fleetSection(p) === section && this.fleetItem(p) === item ? this.fleetSummary(p) : ''; }
   fleetFeedbackFor(section: string, item = '') { const f = this.fleetFeedback(); return f?.section === section && f.item === item ? f.message : ''; }
   fleetFeedbackError(section: string, item = '') { const f = this.fleetFeedback(); return f?.section === section && f.item === item && f.failed || false; }
-  private focusFleetReview(section: string, item = '') {
+  private focusFleetReview(section: string, item = '', preserveNewFocus = false) {
     if (typeof requestAnimationFrame === 'undefined') return;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const card = document.getElementById(this.fleetAnchor(section, item));
-      card?.scrollIntoView({ block: 'nearest' }); card?.focus({ preventScroll: true });
+      const card = document.getElementById(this.fleetAnchor(section, item)), active = document.activeElement;
+      if (!card?.textContent?.trim() || preserveNewFocus && active && active !== document.body && !card.contains(active)) return;
+      card.scrollIntoView({ block: 'nearest' }); card.focus({ preventScroll: true });
     }));
   }
   cancelFleet() { if (this.busy() || this.pendingFleet()) return; this.fleetProposal.set(null); this.fleetFeedback.set(null); this.fleetTrigger?.focus({ preventScroll: true }); }
@@ -643,7 +644,7 @@ class App {
       const message = error instanceof Error ? error.message : 'Fleet result is uncertain. Retry the same fleet order.';
       this.error.set(message); this.fleetFeedback.set({ section, item, message, failed: true });
       if (error instanceof ApiError && error.status >= 400 && error.status < 500) { this.pendingFleet.set(null); this.fleetProposal.set(null); }
-    } finally { this.busy.set(false); this.focusFleetReview(section, item); }
+    } finally { this.busy.set(false); this.focusFleetReview(section, item, true); }
   }
   readonly currentHull = computed(() => this.state()?.shipyard.hulls.find(h => h.id === this.state()?.ship.hullId));
   readonly selectedMarket = computed(() => this.state()?.markets.find(m => m.commodity === this.selectedCommodity()));

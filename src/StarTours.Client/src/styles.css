@@ -307,3 +307,16 @@ app-help-tip { display:inline-block; vertical-align:middle; margin-left:6px; }
 .retreat-setting .market-help { margin:8px 0 0; }
 .retreat-percentage { display:flex; align-items:center; gap:10px; color:#bad0e2; font-size:13px; }
 .defense-table .defense-choice { display:inline-flex; }
+
+/* Readable fleet typography. */
+.fleet-body { font-size:14px; line-height:1.65; }
+.fleet-body .market-help,.fleet-table p,.fleet-review p { font-size:14px; line-height:1.65; }
+.fleet-table caption,.fleet-table thead th,.fleet-table tbody th,.fleet-table tbody td { font-size:14px; }
+.fleet-table tbody th strong { font-size:15px; }
+.fleet-body .ship-details dt,.bank-balances span,.saved-order { font-size:13px; }
+.fleet-body .ship-details dd { font-size:16px; }
+.outfitter-table small { font-size:13px; }
+.fleet-body button,.fleet-body label,.retreat-percentage { font-size:14px; }
+.fleet-body input[type=number] { font-size:16px; }
+.fleet-review h4 { font-size:16px; }
+.help-popover { font-size:14px; line-height:1.65; }
