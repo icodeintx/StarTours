@@ -6,7 +6,7 @@ From the repository root in normal Windows PowerShell:
 .\scripts\browser-tests.ps1
 ```
 
-Requirements: the pinned .NET SDK, Node 22.12 or newer, Microsoft Edge, and npm/NuGet access for dependencies. The script builds the Angular client and solution, installs the separate browser-test dependency, and starts a headless Edge session. Use `-SkipBuild` after a successful build when rerunning. A running development host may lock build outputs; stop it if the build reports a file-in-use error.
+Requirements: the pinned .NET SDK, a Node version supported by the client (Node 24 LTS, 24.15.0 or newer, recommended), Microsoft Edge, and npm/NuGet access for dependencies. The script builds the Angular client and solution, installs the separate browser-test dependency, and starts a headless Edge session. Use `-SkipBuild` after a successful build when rerunning. A running development host may lock build outputs; stop it if the build reports a file-in-use error.
 
 The tests always create their own temporary SQLite database and explicitly pass its path to every host and administrator command. They use a dynamically assigned loopback port, separate browser contexts, generated fixture credentials, and no existing browser profile. They never administer the default save or connect to an existing game server. The host restarts on the same fixture port so reconnects exercise the real SignalR behavior. Cleanup stops only owned processes and validates that the directory is within the temporary fixture root before removing it.
 
@@ -53,3 +53,9 @@ Both builds, 188 backend cases, and 54 client tests pass. The actual isolated we
 The expanded rendered browser journey was attempted, but Edge exited during launch with a named-pipe error (0x6D), before any application page or journey assertion ran. No passing result is claimed for this newest rendered journey. Run scripts/browser-tests.ps1 in normal PowerShell for that verification.
 
 The fixture also accepts STAR_TOURS_TEST_OUTPUT as a relative project output directory, defaulting to bin. This permits testing isolated build outputs such as .local/planet-verify without replacing a running development host's binaries. Parent traversal and absolute paths are rejected. STAR_TOURS_TEST_CONFIGURATION still selects Debug/Release.
+
+## Public alpha dependency refresh
+
+The browser-test runner is pinned in its own lockfile and installed with `npm ci`. The Browser journeys workflow now runs on pull requests into main as well as manual dispatch, using Node 24 LTS. Build/unit CI separately audits the client and browser lockfiles, failing on high or critical advisories.
+
+The updated runner still encounters the existing Windows named-pipe error when launched inside the restricted coding host. This fails before opening an application page and must not be reported as a passing rendered journey. The GitHub-hosted Windows job is the independent rendered verification for the cleanup PR. Existing unit and authenticated HTTP checks remain separate evidence.
