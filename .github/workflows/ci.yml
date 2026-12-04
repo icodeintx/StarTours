@@ -29,10 +29,16 @@ jobs:
           global-json-file: global.json
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
+          node-version: '24'
       - run: dotnet restore StarTours.sln
       - run: npm ci
         working-directory: src/StarTours.Client
+      - run: npm audit --audit-level=high
+        working-directory: src/StarTours.Client
+      - run: npm ci --ignore-scripts
+        working-directory: tests/browser
+      - run: npm audit --audit-level=high
+        working-directory: tests/browser
       - run: npm run build
         working-directory: src/StarTours.Client
       - run: node --test tests/auto-navigation.test.mjs tests/live-reconciliation.test.mjs tests/live-session.test.mjs tests/session-request.test.mjs tests/login-startup.test.mjs

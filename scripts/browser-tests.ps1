@@ -15,7 +15,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Solution build failed.' }
     }
     if (-not $env:STAR_TOURS_PLAYWRIGHT_MODULE -and -not (Test-Path 'tests/browser/node_modules/playwright-core')) {
-        npm.cmd install --prefix tests/browser --ignore-scripts --no-fund --cache .local/npm-cache
+        npm.cmd ci --prefix tests/browser --ignore-scripts --no-fund --cache .local/npm-cache
         if ($LASTEXITCODE -ne 0) { throw 'Browser test dependency installation failed.' }
     }
     node --test tests/browser/journeys.test.mjs

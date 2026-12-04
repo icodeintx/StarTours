@@ -225,10 +225,11 @@ test('browser journeys: bootstrap, first upgrade, invited trading, reconnect, se
     await visible(map);
     await owner.waitForFunction(() => {
       const svg = document.querySelector('.map-surface svg');
-      const ship = svg?.querySelector('.current-node')?.transform.baseVal.consolidate()?.matrix;
-      const view = svg?.viewBox.baseVal;
-      return ship && view && Math.abs(view.x + view.width / 2 - ship.e) < .000001 &&
-        Math.abs(view.y + view.height / 2 - ship.f) < .000001;
+      const ship = svg?.querySelector('.current-node')?.getScreenCTM();
+      const bounds = svg?.getBoundingClientRect();
+      // SVG matrices use single precision. Check visible centering in screen pixels.
+      return ship && bounds && Math.abs(bounds.x + bounds.width / 2 - ship.e) < .5 &&
+        Math.abs(bounds.y + bounds.height / 2 - ship.f) < .5;
     });
     const arrivedView = (await map.getAttribute('viewBox')).split(' ');
     assert.deepEqual(arrivedView.slice(2), pannedView.split(' ').slice(2), 'Arrival centers the ship without changing zoom');
