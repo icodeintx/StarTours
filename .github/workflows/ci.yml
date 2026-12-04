@@ -1,0 +1,40 @@
+name: Build and verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  feature-branch:
+    name: Feature branch policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a feature branch into main
+        shell: pwsh
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if ($env:PR_HEAD_REF -notmatch '^feature/.+') {
+            throw 'Pull requests into main must come from a feature/<description> branch.'
+          }
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+      - run: dotnet restore StarTours.sln
+      - run: npm ci
+        working-directory: src/StarTours.Client
+      - run: npm run build
+        working-directory: src/StarTours.Client
+      - run: node --test tests/auto-navigation.test.mjs tests/live-reconciliation.test.mjs tests/live-session.test.mjs tests/session-request.test.mjs tests/login-startup.test.mjs
+      - run: dotnet build StarTours.sln --no-restore --configuration Release
+      - run: dotnet test StarTours.sln --no-build --configuration Release
