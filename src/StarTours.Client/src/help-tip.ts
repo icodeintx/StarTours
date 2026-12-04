@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, signal, ViewChild } from '@angular/core';
 
 let nextHelpId = 0;
+let activeHelp: HelpTip | null = null;
 
 @Component({
   selector: 'app-help-tip', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,8 @@ export class HelpTip {
   show() {
     const tip = this.popup?.nativeElement, button = this.trigger?.nativeElement;
     if (!tip?.isConnected || !button) return;
+    if (activeHelp && activeHelp !== this) activeHelp.hide();
+    activeHelp = this;
     if (!tip.matches(':popover-open')) tip.showPopover(); this.open.set(true);
     const rect = button.getBoundingClientRect(), size = tip.getBoundingClientRect();
     tip.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - size.width - 12)) + 'px';
@@ -43,6 +46,7 @@ export class HelpTip {
   leave() { if (document.activeElement !== this.trigger?.nativeElement) this.hide(); }
   hide() {
     this.focusTicket++;
+    if (activeHelp === this) activeHelp = null;
     const tip = this.popup?.nativeElement;
     if (tip?.isConnected && tip.matches(':popover-open')) tip.hidePopover(); this.open.set(false);
     document.removeEventListener('scroll', this.closeOnScroll, true);
