@@ -240,9 +240,83 @@ input, select { background: #111f30; border: 1px solid #607e9a; color: #e1eaf4; 
 .fleet-controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:14px 0; }
 .fleet-controls label { display:grid; gap:7px; max-width:280px; }
 .fleet-controls input { width:130px; }
-.military-catalog,.detected-ships { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
-.military-catalog article,.detected-ships article { padding:14px; background:#101e2e; border:1px solid #304258; border-radius:5px; }
-.military-catalog p,.detected-ships p { font-size:12px; color:#aebfd2; line-height:1.6; }
-.fleet-confirm,.battle-warning { border:1px solid #e0ad65; padding:16px; margin:16px 0; background:#272114; }
-.fleet-confirm { position:sticky; bottom:0; z-index:2; }
-.fleet-confirm button { margin:6px 12px 0 0; }
+.detected-ships { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.detected-ships article { padding:14px; background:#101e2e; border:1px solid #304258; border-radius:5px; }
+.detected-ships p { font-size:12px; color:#aebfd2; line-height:1.6; }
+.battle-warning { border:1px solid #e0ad65; padding:16px; margin:16px 0; background:#272114; }
+
+
+/* Fleet orders stay beside the controls that opened them. */
+.fleet-table-scroll { overflow-x:auto; border:1px solid #304258; border-radius:6px; margin:16px 0; }
+.fleet-table { width:100%; border-collapse:collapse; text-align:left; }
+.fleet-table caption { text-align:left; padding:13px 14px; background:#101e2e; color:#bcd0e4; font-size:13px; }
+.fleet-table thead th { padding:12px 14px; background:#0c1725; color:#9eb6ce; font-size:12px; font-weight:500; white-space:nowrap; }
+.fleet-table tbody td,.fleet-table tbody th { border-top:1px solid #2a3b50; padding:14px; vertical-align:middle; font-size:13px; }
+.fleet-table tbody th { font-weight:400; }
+.fleet-table tbody th strong { color:#e0bd86; font-size:14px; }
+.fleet-table p { margin:6px 0 0; color:#9eb2c8; font-size:12px; line-height:1.6; max-width:380px; }
+.defense-table tbody tr { cursor:pointer; }
+.defense-table tbody tr:hover { background:#122439; }
+.defense-table tr.selected-defense { background:#183044; }
+.defense-choice { display:flex; align-items:center; gap:10px; color:#e1c18e; white-space:nowrap; cursor:pointer; }
+.defense-choice input { width:18px; height:18px; padding:0; accent-color:#72b8c3; }
+.saved-order { color:#8bdac1; font-size:12px; }
+.fleet-price { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.outfitter-table { min-width:850px; }
+.outfitter-table th:first-child { min-width:210px; }
+.supply-quantity { width:85px; padding:9px; }
+.outfitter-table small { display:block; color:#93a8c0; font-size:11px; line-height:1.5; margin-top:6px; }
+.outfitter-table button { white-space:nowrap; }
+.fleet-table .fleet-review-row td { padding:0 14px 12px; background:#102031; border-top:0; }
+.bank-balances { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.bank-balances > div { min-width:180px; padding:14px 18px; border:1px solid #304258; border-radius:5px; background:#101e2e; }
+.bank-balances span { display:block; font-size:12px; color:#93a8c0; margin-bottom:8px; }
+.bank-balances strong { color:#d5e7f6; font-size:20px; }
+app-fleet-review { display:block; scroll-margin:16px; }
+app-fleet-review:focus { outline:2px solid #72b8c3; outline-offset:3px; border-radius:5px; }
+.fleet-review { padding:16px 18px; margin:12px 0; border:1px solid #c39b60; border-left:4px solid #e3b86f; border-radius:5px; background:#252316; }
+.fleet-review h4 { margin:0 0 8px; color:#f1cf96; font-size:15px; }
+.fleet-review p { margin:6px 0 12px; max-width:none; font-size:13px; color:#e3dbbf; line-height:1.6; }
+.fleet-review-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.fleet-review-complete { border-color:#507e75; background:#122c29; }
+.fleet-review-complete p { color:#b7e1cd; margin:0; }
+.fleet-review-error { border-color:#c67878; background:#351e25; }
+.fleet-review-error p { color:#f3c1c1; }
+@media (max-width:700px) {
+ .fleet-body { padding:0 12px 20px; }
+ .defense-table th,.defense-table td { padding:10px !important; }
+ .defense-choice { white-space:normal; }
+ .fleet-controls button { min-height:42px; }
+ .fleet-review { padding:13px; }
+ .fleet-review-actions button { flex:1; min-height:42px; }
+}
+@media (forced-colors:active) {
+ .defense-table tr.selected-defense { outline:2px solid Highlight; }
+ .fleet-review { border:2px solid CanvasText; background:Canvas; }
+}
+
+.outfitter-table app-fleet-review { max-width:min(760px, calc(100vw - 80px)); }
+
+app-help-tip { display:inline-block; vertical-align:middle; margin-left:6px; }
+.help-tip { display:inline-flex; vertical-align:middle; }
+.help-tip-button { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; min-width:22px; padding:0; border:1px solid #688aa4; border-radius:50%; background:#102638; color:#b9d9eb; font-size:13px; font-weight:600; cursor:help; }
+.help-tip-button:hover,.help-tip-button:focus-visible { border-color:#e3bd7b; color:#ffe0aa; outline:2px solid #b68b51; outline-offset:2px; }
+.help-popover { position:fixed; inset:auto; margin:0; width:min(300px, calc(100vw - 24px)); padding:13px 15px; border:1px solid #8babc3; border-radius:6px; background:#132b3c; color:#e2edf6; box-shadow:0 8px 25px #0009; font:13px/1.65 Inter,Segoe UI,sans-serif; text-align:left; white-space:normal; }
+.fleet-field-title { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+.retreat-setting { max-width:490px; }
+.retreat-setting .market-help { margin:8px 0 0; }
+.retreat-percentage { display:flex; align-items:center; gap:10px; color:#bad0e2; font-size:13px; }
+.defense-table .defense-choice { display:inline-flex; }
+
+/* Readable fleet typography. */
+.fleet-body { font-size:14px; line-height:1.65; }
+.fleet-body .market-help,.fleet-table p,.fleet-review p { font-size:14px; line-height:1.65; }
+.fleet-table caption,.fleet-table thead th,.fleet-table tbody th,.fleet-table tbody td { font-size:14px; }
+.fleet-table tbody th strong { font-size:15px; }
+.fleet-body .ship-details dt,.bank-balances span,.saved-order { font-size:13px; }
+.fleet-body .ship-details dd { font-size:16px; }
+.outfitter-table small { font-size:13px; }
+.fleet-body button,.fleet-body label,.retreat-percentage { font-size:14px; }
+.fleet-body input[type=number] { font-size:16px; }
+.fleet-review h4 { font-size:16px; }
+.help-popover { font-size:14px; line-height:1.65; }

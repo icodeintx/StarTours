@@ -4,6 +4,8 @@ import { RoutePreview, travelRoute } from './auto-navigation';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { LiveSession } from './live-session';
 import { sessionRequest } from './session-request';
+import { FleetReview } from './fleet-review';
+import { HelpTip } from './help-tip';
 
 interface Planet { name: string; products: { commodity: string; sellsToPlayer: boolean }[]; }
 interface Sector { number: number; name: string; planet: Planet | null; neighbors: number[]; }
@@ -44,7 +46,7 @@ interface GameState {
 }
 
 @Component({
-  selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-root', standalone: true, imports: [FleetReview, HelpTip], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="app-shell" (click)="dismissSettings($event)" (keydown.escape)="closeSettings($event)">
       <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -253,7 +255,7 @@ interface GameState {
                   <article class="shipyard-hull" [class.current-hull]="hull.id === game.ship.hullId">
                     <img class="hull-art" [src]="'ships/' + hull.id + '.svg'" [alt]="hull.name + ' spacecraft'" width="480" height="260" loading="lazy">
                     <span class="eyebrow">{{ hull.role }}</span><h3>{{ hull.name }}</h3><p class="hull-description">{{ hull.description }}</p>
-                    <dl class="hull-specs"><div><dt>Cargo holds</dt><dd>{{ hull.startingHolds }} / {{ hull.maximumHolds }} max</dd></div><div><dt>Travel</dt><dd>{{ hull.jumpEnergy }} energy / jump</dd></div><div><dt>Recovery</dt><dd>+1 / {{ hull.recoveryMinutes }} min</dd></div><div><dt>Extra hold</dt><dd>{{ format(hull.holdPrice) }} CR</dd></div><div><dt>Fighters / marines</dt><dd>{{ hull.fighterCapacity }} / {{ hull.marineCapacity }}</dd></div><div><dt>Equipment slots</dt><dd>{{ hull.equipmentSlots }}</dd></div><div><dt>Detection signature</dt><dd>{{ hull.signature }}</dd></div></dl><strong>{{ format(hull.price) }} CR</strong>
+                    <dl class="hull-specs"><div><dt>Cargo holds</dt><dd>{{ hull.startingHolds }} / {{ hull.maximumHolds }} max</dd></div><div><dt>Travel</dt><dd>{{ hull.jumpEnergy }} energy / jump</dd></div><div><dt>Recovery</dt><dd>+1 / {{ hull.recoveryMinutes }} min</dd></div><div><dt>Extra hold</dt><dd>{{ format(hull.holdPrice) }} CR</dd></div><div><dt>Fighters / marines</dt><dd>{{ hull.fighterCapacity }} / {{ hull.marineCapacity }}</dd></div><div><dt>Equipment slots<app-help-tip label="equipment slots" text="Each level of shields, armor, sensors, or cloak uses one slot. Fighters and marines have their own separate capacities." /></dt><dd>{{ hull.equipmentSlots }}</dd></div><div><dt>Detection signature</dt><dd>{{ hull.signature }}</dd></div></dl><strong>{{ format(hull.price) }} CR</strong>
                     <button class="flight-button" (click)="previewShipyard('purchase', hull.id, 1)" [disabled]="busy() || !!pendingShipyard() || hull.id === game.ship.hullId || hull.price > game.credits || !hullFits(hull)">{{ hull.id === game.ship.hullId ? 'Current ship' : !hullFits(hull) ? 'Supplies exceed capacity' : 'Preview purchase' }}</button>
                   </article>
                 }
@@ -328,32 +330,46 @@ interface GameState {
                     <section class="panel fleet-panel"><div class="panel-title"><div><span class="eyebrow">CAPTAIN'S SECURITY</span><h2>Fleet &amp; Bank</h2></div><button (click)="loadFleet()" [disabled]="busy()">Refresh contacts</button></div>
                       @if (fleet(); as vessel) {
                         <div class="fleet-body">
-                          <dl class="ship-details"><div><dt>Hull integrity</dt><dd>{{ vessel.integrity }}%</dd></div><div><dt>Bank at Terra</dt><dd>{{ format(vessel.bank) }} CR</dd></div><div><dt>Fighters</dt><dd>{{ vessel.fighters }} / {{ vessel.fighterCapacity }}</dd></div><div><dt>Marines</dt><dd>{{ vessel.marines }} / {{ vessel.marineCapacity }}</dd></div><div><dt>Equipment slots</dt><dd>{{ vessel.slots }} / {{ vessel.maximumSlots }}</dd></div><div><dt>Shields / armor</dt><dd>{{ vessel.shields }} / {{ vessel.armor }}</dd></div><div><dt>Sensors / cloak</dt><dd>{{ vessel.sensors }} / {{ vessel.cloak }}</dd></div><div><dt>Cloak reserve</dt><dd>{{ vessel.charge }} cells {{ vessel.cloaked ? '(active)' : '(inactive)' }}</dd></div></dl>
+                          <dl class="ship-details"><div><dt>Hull integrity<app-help-tip label="hull integrity" text="The remaining structural condition of your ship. 100% is undamaged; 0% means destruction unless your standing order successfully preserves the ship. Repair at Terra." /></dt><dd>{{ vessel.integrity }}%</dd></div><div><dt>Bank at Terra<app-help-tip label="bank at terra" text="Credits deposited at Terra are protected from combat and ship destruction. Withdraw them at Terra before spending them." /></dt><dd>{{ format(vessel.bank) }} CR</dd></div><div><dt>Fighters<app-help-tip label="fighters" text="Fighters attack other ships and defend yours automatically, even while you are offline. Lost fighters must be replaced at Terra." /></dt><dd>{{ vessel.fighters }} / {{ vessel.fighterCapacity }}</dd></div><div><dt>Marines<app-help-tip label="marines" text="Marines resist boarding and help capture cargo. Boarding succeeds when surviving attackers have more marines than the defenders." /></dt><dd>{{ vessel.marines }} / {{ vessel.marineCapacity }}</dd></div><div><dt>Equipment slots</dt><dd>{{ vessel.slots }} / {{ vessel.maximumSlots }}</dd></div><div><dt>Shields / armor<app-help-tip label="shields / armor" text="Both reduce hull damage during combat. The displayed numbers are installed device levels, each with a maximum of three." /></dt><dd>{{ vessel.shields }} / {{ vessel.armor }}</dd></div><div><dt>Sensors / cloak<app-help-tip label="sensors / cloak" text="Sensors improve detection of hidden ships. Cloaking reduces detection but needs power; larger hulls are easier to find. Each device has up to three levels." /></dt><dd>{{ vessel.sensors }} / {{ vessel.cloak }}</dd></div><div><dt>Cloak reserve<app-help-tip label="cloak reserve" text="Each power cell supplies 15 minutes of concealment, including time offline. Jumping, landing, or attacking breaks concealment. Refill at Terra." /></dt><dd>{{ vessel.charge }} cells {{ vessel.cloaked ? '(active)' : '(inactive)' }}</dd></div></dl>
                           @if (vessel.protectionUntil) { <p class="market-help">Beginner protection until {{ eventDate(vessel.protectionUntil) }}. Initiating combat ends your protection.</p> }
                           @if (vessel.recoveryUntil) { <p class="market-help">Recovery protection until {{ eventDate(vessel.recoveryUntil) }}. Initiating combat ends it.</p> }
                           @if (vessel.dockedUntil) { <p class="market-help">Safe docking until {{ eventDate(vessel.dockedUntil) }}. Launching ends your reservation.</p> }
                           @if (vessel.destroyed) {
                             <h3>Commission a replacement</h3><p>Your ship and onboard supplies were lost. A replacement Courier costs 2,500 CR from bank reserves. If your reserves cannot cover it, emergency recovery provides a Courier and 1,000 CR. Discoveries remain; choose a permanent name for the new ship.</p>
-                            <button class="flight-button" (click)="prepareFleet('replace')" [disabled]="fleetBlocked()">Preview replacement</button>
+                            <button class="flight-button" (click)="prepareFleet('replace')" [disabled]="fleetBlocked()">Review replacement</button>
+                            <app-fleet-review [id]="fleetAnchor('replace', '')" tabindex="-1" [summary]="fleetReview('replace', '')" [feedback]="fleetFeedbackFor('replace', '')" [failed]="fleetFeedbackError('replace', '')" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" />
                           } @else {
-                            <h3>Standing orders</h3><p class="market-help">Defenses operate even at zero energy and while you are offline. Retreat needs jump energy; surrender requires a stronger boarding force to take cargo. Holding position can end in destruction.</p>
-                            <div class="fleet-controls"><label>Defensive order<select #defense aria-label="Defensive order" [value]="vessel.order"><option value="retreat">Attempt retreat</option><option value="hold">Hold position</option><option value="surrender">Surrender cargo</option></select></label><label>Retreat at hull %<input #retreat type="number" min="10" max="90" [value]="vessel.retreatAt"></label><button (click)="prepareFleet('orders', '', 0, '', defense.value, +retreat.value)" [disabled]="fleetBlocked()">Preview orders</button></div>
+                            <h3>Standing orders</h3><p class="market-help">Defenses operate even at zero energy and while you are offline. Choose one response below. Retreat attempts an escape, surrender preserves the hull while risking supplies, and holding position commits your ship to the fight.</p>
+                            <div class="fleet-table-scroll" role="region" aria-label="Defensive orders" tabindex="0"><table class="fleet-table defense-table"><caption>Choose how your ship responds to an attack</caption><thead><tr><th scope="col">Order</th><th scope="col">Response</th><th scope="col">Saved setting</th></tr></thead><tbody>
+                              @for (order of defenseOrders; track order.id) {
+                                <tr [class.selected-defense]="defenseDraft() === order.id" (click)="selectDefense(order.id)"><th scope="row"><label class="defense-choice"><input type="radio" name="defensive-order" [value]="order.id" [checked]="defenseDraft() === order.id" [attr.aria-label]="order.name" (change)="selectDefense(order.id)" [disabled]="fleetBlocked()">{{ order.name }}</label><app-help-tip [label]="order.name" [text]="order.description" /></th><td>{{ order.description }}</td><td><span class="saved-order">{{ vessel.order === order.id ? 'Active' : '' }}</span></td></tr>
+                              }
+                            </tbody></table></div>
+                            <div class="fleet-controls">@if (defenseDraft() === 'retreat') { <div class="retreat-setting"><div class="fleet-field-title"><label for="retreat-threshold">Attempt escape at hull integrity</label><app-help-tip label="retreat threshold" text="This is the hull condition remaining after an attack. At 30%, your ship attempts escape when 30% or less of its hull remains. Higher values attempt escape sooner. Escape needs enough energy for one jump." /></div><div class="retreat-percentage"><input id="retreat-threshold" type="number" min="10" max="90" step="1" [value]="retreatDraft()" (input)="retreatDraft.set(+$any($event.target).value); invalidateFleetProposal('orders')" [disabled]="fleetBlocked()"><span>% remaining</span></div><p class="market-help">30% means 30% of your hull remains. Higher values attempt escape sooner; one jump of energy is required.</p></div> }<button (click)="prepareFleet('orders', '', 0, '', defenseDraft(), defenseDraft() === 'retreat' ? retreatDraft() : vessel.retreatAt)" [disabled]="fleetBlocked() || defenseDraft() === 'retreat' && !validRetreat()">Review orders</button></div>
+                            <app-fleet-review [id]="fleetAnchor('orders', '')" tabindex="-1" [summary]="fleetReview('orders', '')" [feedback]="fleetFeedbackFor('orders', '')" [failed]="fleetFeedbackError('orders', '')" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" />
                             @if (vessel.atTerra) {
-                              <h3>Terra bank</h3><p class="market-help">Deposits are protected from combat. Only carried credits can be spent away from the bank.</p>
-                              <div class="fleet-controls"><label>Bank amount<input #bankAmount type="number" min="1" step="1" value="1000"></label><button (click)="prepareFleet('deposit', '', +bankAmount.value)" [disabled]="fleetBlocked()">Preview deposit</button><button (click)="prepareFleet('withdraw', '', +bankAmount.value)" [disabled]="fleetBlocked()">Preview withdrawal</button></div>
+                              <h3>Terra bank</h3><p class="market-help">Deposits are protected from combat. Only onboard credits can be spent away from the bank.</p>
+                              <div class="bank-balances"><div><span>Onboard credits</span><strong>{{ format(vessel.credits) }} CR</strong></div><div><span>Protected deposits</span><strong>{{ format(vessel.bank) }} CR</strong></div></div>
+                              <div class="fleet-controls"><label>Bank amount<input #bankAmount type="number" min="1" step="1" value="1000" (input)="invalidateFleetProposal('bank')" [disabled]="fleetBlocked()"></label><button (click)="prepareFleet('deposit', '', +bankAmount.value)" [disabled]="fleetBlocked()">Review deposit</button><button (click)="prepareFleet('withdraw', '', +bankAmount.value)" [disabled]="fleetBlocked()">Review withdrawal</button></div>
+                              <app-fleet-review [id]="fleetAnchor('bank', '')" tabindex="-1" [summary]="fleetReview('bank', '')" [feedback]="fleetFeedbackFor('bank', '')" [failed]="fleetFeedbackError('bank', '')" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" />
                               <h3>Terra military outfitter</h3><p class="market-help">All military purchases, repairs, and replenishment take place here. Device levels use equipment slots; fighters and marines have separate limits.</p>
-                              <div class="fleet-controls"><label>Military supply<select #supply aria-label="Military supply"><option value="fighters">Fighters</option><option value="marines">Marines</option><option value="shields">Shield generator level</option><option value="armor">Armor reinforcement level</option><option value="sensors">Sensor array level</option><option value="cloak">Cloaking device level</option><option value="charge">Cloak power cells</option><option value="repair">Hull repair points</option></select></label><label>Supply quantity<input #supplyQuantity type="number" min="1" step="1" value="1"></label><button (click)="prepareFleet('buy', supply.value, +supplyQuantity.value)" [disabled]="fleetBlocked()">Preview supply purchase</button></div>
-                              <div class="military-catalog">@for (item of vessel.items; track item.id) { <article><strong>{{ item.name }} · {{ format(item.price) }} CR</strong><p>{{ item.description }}</p></article> }</div>
-                              <h3>Safe docking</h3><p class="market-help">{{ format(dockPrice()) }} CR per day. Protected while the reservation lasts; launching ends it.</p><button (click)="prepareFleet('dock', '', 1)" [disabled]="fleetBlocked() || !!vessel.dockedUntil">Preview one day of safe docking</button>
+                              <div class="fleet-table-scroll" role="region" aria-label="Military outfitter" tabindex="0"><table class="fleet-table outfitter-table"><caption>Military supplies and repairs</caption><thead><tr><th scope="col">Supply</th><th scope="col">Owned / limit</th><th scope="col">Unit price</th><th scope="col">Quantity</th><th scope="col">Total</th><th scope="col">Order</th></tr></thead><tbody>
+                                @for (item of vessel.items; track item.id) {
+                                  <tr><th scope="row"><strong>{{ item.name }}</strong><app-help-tip [label]="item.name" [text]="supplyHelp(item)" /><p>{{ item.description }}</p></th><td>{{ supplyOwned(item.id) }}</td><td class="fleet-price">{{ format(item.price) }} CR</td><td><input class="supply-quantity" type="number" min="1" step="1" [max]="supplyMaximum(item)" [value]="supplyQuantity(item)" [attr.aria-label]="item.name + ' quantity'" (input)="setSupplyQuantity(item.id, $any($event.target).value)" [disabled]="fleetBlocked() || supplyMaximum(item) === 0"><small>{{ supplyMaximum(item) ? 'Up to ' + supplyMaximum(item) : supplyUnavailable(item) }}</small></td><td class="fleet-price">{{ format(item.price * supplyQuantity(item)) }} CR</td><td><button (click)="prepareFleet('buy', item.id, supplyQuantity(item))" [attr.aria-label]="'Review ' + item.name + ' purchase'" [disabled]="fleetBlocked() || !validSupplyQuantity(item)">Review purchase</button></td></tr>
+                                  @if (fleetReview('outfitter', item.id) || fleetFeedbackFor('outfitter', item.id)) { <tr class="fleet-review-row"><td colspan="6"><app-fleet-review [id]="fleetAnchor('outfitter', item.id)" tabindex="-1" [summary]="fleetReview('outfitter', item.id)" [feedback]="fleetFeedbackFor('outfitter', item.id)" [failed]="fleetFeedbackError('outfitter', item.id)" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" /></td></tr> }
+                                }
+                              </tbody></table></div>
+                              <h3>Safe docking<app-help-tip label="safe docking" text="A paid reservation protects a parked ship at Terra until it expires. Launching ends the reservation immediately. Simply landing does not purchase safe docking." /></h3><p class="market-help">{{ format(dockPrice()) }} CR per day. Protected while the reservation lasts; launching ends it.</p><button (click)="prepareFleet('dock', '', 1)" [disabled]="fleetBlocked() || !!vessel.dockedUntil">Review one day of safe docking</button>
+                              <app-fleet-review [id]="fleetAnchor('dock', '')" tabindex="-1" [summary]="fleetReview('dock', '')" [feedback]="fleetFeedbackFor('dock', '')" [failed]="fleetFeedbackError('dock', '')" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" />
                             } @else { <p class="market-help">Return and land on Terra for banking, military supplies, repairs, and safe docking.</p> }
                             @if (!game.landed) {
                               <h3>Concealment &amp; sensors</h3><p class="market-help">Cloaks consume one power cell every 15 minutes, including offline. Larger ships are easier to detect. Moving, landing, and attacking break concealment. An active scan costs 2 energy; repeated sweeps retain the same result for five minutes.</p>
-                              <div class="fleet-controls"><button (click)="prepareFleet(vessel.cloaked ? 'decloak' : 'cloak')" [disabled]="fleetBlocked()">{{ vessel.cloaked ? 'Preview decloak' : 'Preview cloak activation' }}</button><button (click)="prepareFleet('scan')" [disabled]="fleetBlocked()">Preview active scan</button></div>
+                              <div class="fleet-controls"><button (click)="prepareFleet(vessel.cloaked ? 'decloak' : 'cloak')" [disabled]="fleetBlocked()">{{ vessel.cloaked ? 'Review decloak' : 'Review cloak activation' }}</button><button (click)="prepareFleet('scan')" [disabled]="fleetBlocked()">Review active scan</button></div>
+                              <app-fleet-review [id]="fleetAnchor('sensors', '')" tabindex="-1" [summary]="fleetReview('sensors', '')" [feedback]="fleetFeedbackFor('sensors', '')" [failed]="fleetFeedbackError('sensors', '')" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" />
                             }
                             <h3>Detected ships in this sector</h3><p class="market-help">Threat assessments are approximate. An attack costs 5 energy, ends your protection, and may destroy either ship. Paid safe docking protects your ship at Terra.</p>
-                            <div class="detected-ships">@for (contact of vessel.contacts; track contact.id) { <article><h4>{{ contact.name }}</h4><p>{{ contact.hull }} · {{ contact.npc ? 'Independent vessel' : 'Captain' }} · {{ contact.threat }}</p><button (click)="prepareFleet('attack', contact.vesselId, 0, contact.id)" [disabled]="fleetBlocked() || game.landed || contact.protected">{{ contact.protected ? 'Protected' : 'Preview attack' }}</button></article> } @empty { <p>No ships detected. Cloaked ships may remain unseen.</p> }</div>
+                            <div class="detected-ships">@for (contact of vessel.contacts; track contact.id) { <article><h4>{{ contact.name }}</h4><p>{{ contact.hull }} · {{ contact.npc ? 'Independent vessel' : 'Captain' }} · {{ contact.threat }}</p><button (click)="prepareFleet('attack', contact.vesselId, 0, contact.id)" [disabled]="fleetBlocked() || game.landed || contact.protected">{{ contact.protected ? 'Protected' : 'Review attack' }}</button><app-fleet-review [id]="fleetAnchor('combat', contact.id)" tabindex="-1" [summary]="fleetReview('combat', contact.id)" [feedback]="fleetFeedbackFor('combat', contact.id)" [failed]="fleetFeedbackError('combat', contact.id)" [busy]="busy()" [pending]="!!pendingFleet()" (confirmOrder)="confirmFleet()" (cancelOrder)="cancelFleet()" /></article> } @empty { <p>No ships detected. Cloaked ships may remain unseen.</p> }</div>
                           }
-                          @if (fleetProposal(); as proposal) { <div class="fleet-confirm" role="status"><h3>Confirm fleet order</h3><p>{{ fleetSummary(proposal) }}</p><button class="flight-button" (click)="confirmFleet()" [disabled]="busy()">{{ pendingFleet() ? 'Retry same fleet order' : 'Confirm fleet order' }}</button><button (click)="fleetProposal.set(null)" [disabled]="busy() || !!pendingFleet()">Cancel</button></div> }
                         </div>
                       } @else { <p class="muted">Loading ship systems and local contacts…</p> }
                     </section>
@@ -522,6 +538,60 @@ class App {
   readonly upgradeQuantity = signal(5);
   readonly shipyardQuote = signal<ShipyardQuote | null>(null);
   readonly pendingShipyard = signal<ShipyardRequest | null>(null);
+  readonly defenseOrders = [
+    { id: 'retreat', name: 'Attempt retreat', description: 'After an attack, attempt an adjacent-sector escape at your chosen remaining hull percentage. Enough jump energy is required.' },
+    { id: 'hold', name: 'Hold position', description: 'Fight without retreating. Your ship can be destroyed if its defenses are overwhelmed.' },
+    { id: 'surrender', name: 'Surrender cargo', description: 'Preserve the hull while risking cargo and other supplies. Automatic defenses still fight; superior enemy marines can board and take cargo.' }
+  ];
+  readonly defenseDraft = signal('retreat');
+  readonly retreatDraft = signal(30);
+  readonly supplyQuantities = signal<Record<string, number>>({});
+  readonly fleetFeedback = signal<{ section: string; item: string; message: string; failed: boolean } | null>(null);
+  private fleetTrigger: HTMLElement | null = null;
+  selectDefense(order: string) { if (!this.fleetBlocked()) { this.defenseDraft.set(order); this.invalidateFleetProposal('orders'); } }
+  invalidateFleetProposal(section: string, item = '') { if (this.pendingFleet()) return; const p = this.fleetProposal(); if (p && this.fleetSection(p) === section && this.fleetItem(p) === item) this.fleetProposal.set(null); this.fleetFeedback.set(null); }
+  validRetreat() { return Number.isInteger(this.retreatDraft()) && this.retreatDraft() >= 10 && this.retreatDraft() <= 90; }
+  fleetSection(order: FleetOrder) { return order.action === 'buy' ? 'outfitter' : ['deposit', 'withdraw'].includes(order.action) ? 'bank' : ['scan', 'cloak', 'decloak'].includes(order.action) ? 'sensors' : order.action === 'attack' ? 'combat' : order.action; }
+  fleetItem(order: FleetOrder) { return order.action === 'buy' ? order.item : order.action === 'attack' ? order.target : ''; }
+  fleetAnchor(section: string, item = '') { return 'fleet-review-' + section + '-' + item; }
+  fleetReview(section: string, item = '') { const p = this.fleetProposal(); return p && this.fleetSection(p) === section && this.fleetItem(p) === item ? this.fleetSummary(p) : ''; }
+  fleetFeedbackFor(section: string, item = '') { const f = this.fleetFeedback(); return f?.section === section && f.item === item ? f.message : ''; }
+  fleetFeedbackError(section: string, item = '') { const f = this.fleetFeedback(); return f?.section === section && f.item === item && f.failed || false; }
+  private focusFleetReview(section: string, item = '', preserveNewFocus = false) {
+    if (typeof requestAnimationFrame === 'undefined') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const card = document.getElementById(this.fleetAnchor(section, item)), active = document.activeElement;
+      if (!card?.textContent?.trim() || preserveNewFocus && active && active !== document.body && !card.contains(active)) return;
+      card.scrollIntoView({ block: 'nearest' }); card.focus({ preventScroll: true });
+    }));
+  }
+  cancelFleet() { if (this.busy() || this.pendingFleet()) return; this.fleetProposal.set(null); this.fleetFeedback.set(null); this.fleetTrigger?.focus({ preventScroll: true }); }
+  supplyHelp(item: MilitaryItem) {
+    const details: Record<string, string> = {
+      fighters: 'Use fighters to attack and defend. They have a separate ship capacity and do not use equipment slots.',
+      marines: 'Surviving marines determine boarding superiority. Carry enough to resist cargo capture or board weaker crews.',
+      shields: 'Shield levels reduce incoming hull damage. Each level uses one equipment slot; maximum level three.',
+      armor: 'Armor levels reduce hull damage. Each level uses one equipment slot; maximum level three.',
+      sensors: 'Sensor levels improve the chance of detecting cloaked ships. Each level uses one equipment slot; maximum level three.',
+      cloak: 'Cloak levels reduce detection while stationary. Power cells are purchased separately. Each level uses one slot; maximum level three.',
+      charge: 'One cell provides 15 minutes of cloak power, including offline time. Install a cloak first. Maximum reserve: 96 cells, or 24 hours.',
+      repair: 'One repair point restores one percentage point of hull integrity. Repairs require landing at Terra.'
+    };
+    return details[item.id] ?? item.description;
+  }
+  supplyMaximum(item: MilitaryItem) {
+    const f = this.fleet(); if (!f) return 0;
+    const room = item.id === 'fighters' ? f.fighterCapacity - f.fighters : item.id === 'marines' ? f.marineCapacity - f.marines : item.id === 'charge' ? f.cloak ? 96 - f.charge : 0 : item.id === 'repair' ? 100 - f.integrity : Math.min(3 - (f[item.id as 'shields' | 'armor' | 'sensors' | 'cloak'] ?? 0), f.maximumSlots - f.slots);
+    return Math.max(0, Math.min(room, Math.floor(f.credits / item.price)));
+  }
+  supplyOwned(id: string) {
+    const f = this.fleet(); if (!f) return '';
+    return id === 'fighters' ? f.fighters + ' / ' + f.fighterCapacity : id === 'marines' ? f.marines + ' / ' + f.marineCapacity : id === 'charge' ? f.charge + ' / 96 cells' : id === 'repair' ? f.integrity + '% hull' : f[id as 'shields' | 'armor' | 'sensors' | 'cloak'] + ' / 3 levels';
+  }
+  supplyUnavailable(item: MilitaryItem) { return item.id === 'charge' && !this.fleet()?.cloak ? 'Install cloak first' : item.id === 'repair' && this.fleet()?.integrity === 100 ? 'Fully repaired' : (this.fleet()?.credits ?? 0) < item.price ? 'Insufficient credits' : 'At ship limit'; }
+  supplyQuantity(item: MilitaryItem) { return this.supplyQuantities()[item.id] ?? (this.supplyMaximum(item) ? 1 : 0); }
+  setSupplyQuantity(id: string, value: string) { if (this.fleetBlocked()) return; this.invalidateFleetProposal('outfitter', id); const q = Number(value); this.supplyQuantities.update(all => ({ ...all, [id]: Number.isSafeInteger(q) && q >= 0 ? q : 0 })); }
+  validSupplyQuantity(item: MilitaryItem) { const q = this.supplyQuantity(item); return Number.isSafeInteger(q) && q >= 1 && q <= this.supplyMaximum(item); }
   readonly fleet = signal<FleetView | null>(null);
   readonly fleetProposal = signal<FleetOrder | null>(null);
   readonly pendingFleet = signal<FleetOrder | null>(null);
@@ -534,13 +604,15 @@ class App {
   async loadFleet() {
     const game = this.state(); if (!game) return;
     const generation = ++this.fleetGeneration, pilot = this.pilotGeneration;
-    try { const fleet = await this.api<FleetView>('/api/game/fleet'); if (generation === this.fleetGeneration && pilot === this.pilotGeneration && fleet.gameId === this.state()?.gameId && fleet.sector === this.state()?.sector.number) this.fleet.set(fleet); }
+    try { const fleet = await this.api<FleetView>('/api/game/fleet'); if (generation === this.fleetGeneration && pilot === this.pilotGeneration && fleet.gameId === this.state()?.gameId && fleet.sector === this.state()?.sector.number) { if (!this.fleet() || this.fleet()?.vesselId !== fleet.vesselId) { this.defenseDraft.set(fleet.order); this.retreatDraft.set(fleet.retreatAt); } this.fleet.set(fleet); } }
     catch (error) { if (generation === this.fleetGeneration && pilot === this.pilotGeneration) this.error.set(error instanceof Error ? error.message : 'Could not load ship systems.'); }
   }
   prepareFleet(action: string, item = '', quantity = 0, target = '', order = 'retreat', retreatAt = 30) {
     const f = this.fleet(), game = this.state(); if (!f || !game || this.fleetBlocked()) return;
-    this.fleetProposal.set({ gameId: f.gameId, requestId: crypto.randomUUID(), action, sector: f.sector, vesselId: f.vesselId, item, quantity, target, order, retreatAt });
-    this.error.set('');
+    const proposal = { gameId: f.gameId, requestId: crypto.randomUUID(), action, sector: f.sector, vesselId: f.vesselId, item, quantity, target, order, retreatAt };
+    this.fleetTrigger = typeof HTMLElement !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.fleetProposal.set(proposal); this.fleetFeedback.set(null);
+    this.error.set(''); this.focusFleetReview(this.fleetSection(proposal), this.fleetItem(proposal));
   }
   fleetSummary(order: FleetOrder) {
     const f = this.fleet();
@@ -548,16 +620,31 @@ class App {
     if (order.action === 'deposit' || order.action === 'withdraw') return order.action + ' ' + this.format(order.quantity) + ' CR at Terra bank.';
     if (order.action === 'attack') return 'Attack ' + (f?.contacts.find(c => c.id === order.target)?.name ?? 'target') + '? Costs 5 energy and ends your protection. Either ship can lose supplies or be destroyed.';
     if (order.action === 'dock') return 'Reserve one day of safe docking for ' + this.format(this.dockPrice()) + ' CR. Launching ends the reservation.';
-    if (order.action === 'orders') return 'Set defensive order to ' + order.order + '; retreat threshold ' + order.retreatAt + '% hull.';
+    if (order.action === 'orders') {
+      if (order.order === 'surrender') return 'Surrender cargo: automatic defenses still operate, but your ship preserves its hull and gives up cargo if the attacker wins boarding superiority. Fighters, marines, equipment, and onboard credits can also be lost.';
+      if (order.order === 'hold') return 'Hold position: remain in the sector and defend your ship. The ship can be destroyed if its hull integrity reaches 0%.';
+      return 'Attempt retreat: after an attack, try to escape to an adjacent sector when hull integrity is at or below ' + order.retreatAt + '% (' + order.retreatAt + '% of the hull remains). Requires ' + (this.state()?.ship.jumpEnergy ?? 1) + ' travel energy. If energy is insufficient, the ship stays and can be destroyed.';
+    }
     if (order.action === 'replace') return 'Commission a basic replacement Courier. Bank-funded cost: 2,500 CR; emergency recovery applies if reserves are insufficient.';
     return order.action === 'scan' ? 'Active scan costs 2 energy and may alert nearby ships.' : order.action === 'cloak' ? 'Activate cloak using your remaining power reserve.' : 'Deactivate your cloak.';
   }
   async confirmFleet() {
     const proposal = this.pendingFleet() ?? this.fleetProposal(); if (!proposal || this.busy()) return;
-    this.pendingFleet.set(proposal); this.fleetProposal.set(proposal); this.beginAction(); this.error.set('');
-    try { this.fleet.set(await this.api<FleetView>('/api/game/fleet', proposal)); this.pendingFleet.set(null); this.fleetProposal.set(null); this.applyState(await this.api<GameState>('/api/game/state')); this.message.set('Fleet order completed and saved.'); }
-    catch (error) { this.error.set(error instanceof Error ? error.message : 'Fleet result is uncertain. Retry the same fleet order.'); if (error instanceof ApiError && error.status >= 400 && error.status < 500) { this.pendingFleet.set(null); this.fleetProposal.set(null); } }
-    finally { this.busy.set(false); }
+    const section = this.fleetSection(proposal), item = this.fleetItem(proposal), summary = this.fleetSummary(proposal);
+    this.pendingFleet.set(proposal); this.fleetProposal.set(proposal); this.beginAction(); this.error.set(''); this.fleetFeedback.set(null);
+    try {
+      const updated = await this.api<FleetView>('/api/game/fleet', proposal);
+      this.fleet.set(updated); this.defenseDraft.set(updated.order); this.retreatDraft.set(updated.retreatAt);
+      this.pendingFleet.set(null); this.fleetProposal.set(null);
+      this.fleetFeedback.set({ section, item, message: 'Order completed. ' + summary, failed: false });
+      this.message.set('Fleet order completed and saved.');
+      try { this.applyState(await this.api<GameState>('/api/game/state')); }
+      catch { this.fleetFeedback.set({ section, item, message: 'Order saved. Refresh the cockpit to update the remaining displays.', failed: false }); }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Fleet result is uncertain. Retry the same fleet order.';
+      this.error.set(message); this.fleetFeedback.set({ section, item, message, failed: true });
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500) { this.pendingFleet.set(null); this.fleetProposal.set(null); }
+    } finally { this.busy.set(false); this.focusFleetReview(section, item, true); }
   }
   readonly currentHull = computed(() => this.state()?.shipyard.hulls.find(h => h.id === this.state()?.ship.hullId));
   readonly selectedMarket = computed(() => this.state()?.markets.find(m => m.commodity === this.selectedCommodity()));
@@ -796,7 +883,7 @@ class App {
     this.stopLive(); this.marketSearchText.set(''); this.marketSide.set('all');
     this.notebookRequest++; this.notebook.set(null); this.notebookLoading.set(false); this.notebookCommodity.set('equipment');
     this.pilotGeneration++; this.historyLoading.set(false); this.standingsLoading.set(false); this.message.set('');
-    this.state.set(null); this.fleet.set(null); this.fleetProposal.set(null); this.pendingFleet.set(null); this.tradeQuote.set(null); this.pendingTrade.set(null); this.shipyardQuote.set(null); this.pendingShipyard.set(null);
+    this.state.set(null); this.fleetFeedback.set(null); this.supplyQuantities.set({}); this.fleet.set(null); this.fleetProposal.set(null); this.pendingFleet.set(null); this.tradeQuote.set(null); this.pendingTrade.set(null); this.shipyardQuote.set(null); this.pendingShipyard.set(null);
     this.routePreview.set(null); this.travelCancelled.set(true); this.history.set([]); this.nextEventBefore.set(null); this.standings.set(null);
     this.activePanel.set('navigation'); this.settingsOpen.set(false); this.shipNameDraft.set(''); this.centerMapDraft.set(true);
   }
@@ -861,7 +948,7 @@ class App {
     const changedLocation = !previous || previous.gameId !== state.gameId || previous.sector.number !== state.sector.number || previous.landed !== state.landed;
     this.state.set(state);
     if (previous?.gameId !== state.gameId || previous?.sector.number !== state.sector.number) { this.fleet.set(null); if (!this.pendingFleet()) this.fleetProposal.set(null); }
-    if (previous?.gameId !== state.gameId) { this.fleetProposal.set(null); this.pendingFleet.set(null); }
+    if (previous?.gameId !== state.gameId) { this.fleetFeedback.set(null); this.supplyQuantities.set({}); this.fleetProposal.set(null); this.pendingFleet.set(null); }
     if (this.activePanel() === 'fleet') void this.loadFleet();
     if (previous?.gameId !== state.gameId) this.viewportMap.set(null);
     if (!previous || previous.gameId !== state.gameId || !this.mapCamera()) this.resetMapView();
