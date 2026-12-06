@@ -1,6 +1,6 @@
 # Star Tours — Feature Status
 
-Updated: December 4, 2026
+Updated: December 6, 2026
 
 The current build supports invitation-only accounts and independent pilots sharing a universe and planetary markets. Hosting remains Development/loopback-only. SignalR browser/server updates, local presence, and HTTP reconciliation are implemented and verified by the passing core browser journey; public release checks remain pending. The [backlog](BACKLOG.md) tracks remaining work; the [implementation plan](VERSION_1_IMPLEMENTATION_PLAN.md) defines the full version 1 target.
 
@@ -30,7 +30,7 @@ The fleet increment adds [Terra banking, military outfitting, eight illustrated 
 | Offer integrity | Five-minute lifetime, server verification, invalidation when the market changes |
 | Settlement | Explicit acceptance; credits, cargo, market, event, ledger, and retry receipt commit together |
 | Retry protection | Same committed request cannot charge twice; changed payloads cannot reuse its ID |
-| Ships | Courier, Hauler, Pathfinder; hull-specific cargo limits, jump costs, and recovery rates |
+| Ships | Courier, Pathfinder, Hauler, Voyager, Merchant, Argosy, Leviathan, Atlas; hull-specific cargo, travel, and military capacities |
 | Shipyard | Land on Terra in sector 1; preview and confirm cargo upgrades or hull replacement; cargo transfers safely |
 | Guide | Six saved milestones from landing on Terra through a trading round trip and shipyard purchase; optional reminder; current-market offer preparation |
 | History | Append-only saved event history, newest-first cursor pagination; recent state log stays bounded |
@@ -93,7 +93,8 @@ The game has no developer panel or reset HTTP endpoint. CLI administration runs 
 | M4 status | Core two-pilot browser journey passed, including presence, shared markets, reconnect, expiry/login, and reset recovery |
 | M5 | UI polish, broader keyboard/accessibility checks, tuning, and broader browser/device coverage; route preview/auto-travel are implemented |
 | M6 | Production containers/TLS, off-host encrypted backups, restore automation, load measurements, naming, hosting |
-| Later | Combat, NPC fleets, corporations, colonies, territory, scheduled seasons |
+| Next playtest cycle | Progression rebalance, Terra casino, and replacement ship artwork; see the current implementation plan |
+| Later | Corporations, colonies, territory, ground combat, scheduled seasons |
 
 New pilots start with a Courier and 20 holds. Accounts, independent progression, shared markets, and shared standings are implemented. Browser live presence/notifications, server groups/expiry, and post-commit hints are implemented. A compact cockpit pass reduces scrolling during travel and trade; broader visual/accessibility verification and polish remain pending.
 
@@ -103,7 +104,7 @@ The guide records accepted trades in order: land on Terra, buy equipment there, 
 
 History stores future events without the old 100-event truncation. Migration preserves previously retained events; events discarded by older builds cannot be recovered. `GET /api/game/events?gameId=GAME_ID&limit=20` returns newest-first entries and `nextBefore`; pass that cursor as `before` for the next page. Limits are 1–100. A reset rejects old-game history requests; new history starts with its welcome event.
 
-Net worth equals credits + cargo book value + hull catalog value + installed-hold catalog value. Cargo uses fixed prices: ore 20, provisions 25, equipment 60 CR per unit. Hold value is capacity above the hull's starting holds, multiplied by its per-hold cost. This is asset valuation, not a resale option. Buying holds transfers credits into upgrade value without creating wealth. Location, live markets, and energy recovery do not change valuation.
+Net worth includes onboard credits, protected bank deposits, cargo book value, the operational hull, installed additional holds, and military equipment. Cargo uses fixed catalog export prices across all ten commodities. Hold value is capacity above the hull's starting holds, multiplied by its per-hold cost. This is asset valuation, not a resale option. Buying holds transfers credits into upgrade value without creating wealth. Location, live markets, and energy recovery do not change valuation.
 
 `GET /api/game/leaderboard` returns standings for pilots who entered the current universe. After a reset, `GET /api/game/leaderboard?gameId=OLD_GAME_ID` returns the frozen final snapshot, archived in the same transaction that activates the new universe. Older snapshots are retained; schema 6 resets archive every participating pilot. Names, ranks, and aggregate asset values are shared; cargo quantities, private logs, discoveries, and location stay pilot-scoped.
 
@@ -114,8 +115,13 @@ Net worth equals credits + cargo book value + hull catalog value + installed-hol
 | Courier | 2,500 | 20 / 40 | 250 | 1 | +1 every 5 minutes |
 | Hauler | 20,000 | 60 / 120 | 300 | 2 | +1 every 5 minutes |
 | Pathfinder | 15,000 | 30 / 60 | 400 | 1 | +1 every 3 minutes |
+| Voyager | 35,000 | 45 / 90 | 500 | 1 | +1 every 2 minutes |
+| Merchant | 55,000 | 90 / 180 | 350 | 2 | +1 every 4 minutes |
+| Argosy | 110,000 | 140 / 280 | 400 | 3 | +1 every 4 minutes |
+| Leviathan | 250,000 | 240 / 480 | 450 | 4 | +1 every 5 minutes |
+| Atlas | 600,000 | 400 / 800 | 550 | 5 | +1 every 6 minutes |
 
-These are initial playtesting values. All ships share a 100-energy cap. Scanner bonuses remain deferred. A hull purchase replaces the current ship at full price with no trade-in credit; hold upgrades do not transfer. Cargo transfers unchanged, and a switch is refused if it would not fit. Previewing an order is free; confirmation validates location, hull, capacity, price, funds, and cargo again. Duplicate requests cannot charge twice. Energy recovery is settled at the old hull's rate before a replacement starts its new recovery interval.
+These are initial playtesting values. All ships share a 100-energy cap. Sensors and cloaking are implemented. A hull purchase currently charges full price with no trade-in credit. Cargo, additional purchased holds, military supplies, devices, and vessel identity transfer; incompatible refits are refused. The current implementation plan proposes a 70% hull trade-in allowance, which is not yet implemented. Previewing an order is free; confirmation validates location, hull, capacity, price, funds, and cargo again. Duplicate requests cannot charge twice. Energy recovery is settled at the old hull's rate before a replacement starts its new recovery interval.
 
 Generation is tested at all three sizes; larger-universe usability and public-server capacity still need benchmarks.
 
@@ -128,6 +134,8 @@ Return confirmation includes launching only when needed. `POST /api/game/route-s
 Insufficient energy, stale ship/location, another tab landing/moving, reset, rejected commands, and connection failure stop travel. Requests have a 15-second timeout; an uncertain mutation is never retried automatically. Cancellation waits for an in-flight command to resolve. Closing/reloading does not resume a route. Re-preview from the current state to continue. Arrival is in space; landing is manual. The UI currently targets Terra; a generic destination selector remains future work. Return travel adds no migration; current storage is schema 7.
 
 ## Verification
+
+The following notes include historical milestone snapshots. The most recent completed Fleet & Bank UI pass recorded passing builds, 230 backend cases, 65 client tests, and the GitHub browser journey. Check repository CI for the current commit.
 
 Latest recorded checks: both builds pass; **188 .NET cases pass** through the direct runner and **54 client tests pass** through Node. Return-travel coverage includes shortest known paths, previews beyond map limits, per-step energy, stale requests, cancellation, another tab changing state, and uncertain network outcomes. Other coverage includes the full guided route, saved preferences, history pagination/restart/rollback, net worth, reset archives, trading, bargaining, shipyard purchases/upgrades, safe cargo transfer, hull energy rules, migrations from schema 1/2/3/4/5/6, generation, concurrency, backups, and CLI safeguards. The actual CLI executable was also exercised against an isolated temporary database in the prior milestone.
 
@@ -174,3 +182,7 @@ Implemented three-counteroffer negotiations, final-price refusals, one further n
 ## Ship identity and header settings
 
 The pilot-name gear opens My Ship and Account; Account is removed from station navigation. Initial ship setup registers a permanent per-game name, with server enforcement, read-only presentation, hull-change retention, and fresh naming after reset. Ship details and an editable arrival-centering preference are included. See [ship settings](SHIP_SETTINGS.md).
+
+## Planned next development cycle
+
+The [current implementation plan](IMPLEMENTATION_PLAN.md) covers faster trading/ship progression, a Terra casino, and replacement artwork for all eight ships. These are planned changes; the starting balance is still 10,000 CR, hulls still have no trade-in allowance, and the casino is not implemented. The current SVG illustrations will be replaced rather than counted as the new realistic artwork.

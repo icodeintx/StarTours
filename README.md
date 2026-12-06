@@ -21,7 +21,7 @@ Profits let you expand your cargo capacity and buy better ships. Balance your ca
 - Use invitation-only accounts with independent pilots, authenticated SignalR presence, and HTTP reconciliation when live delivery drops.
 - Keep progression in SQLite with transactional trades, retry receipts, migrations, and verified backups before resets/upgrades.
 
-See [feature status](docs/FEATURE_STATUS.md), [economy details](docs/TEN_COMMODITY_ECONOMY.md), and [the backlog](docs/BACKLOG.md) for scope and remaining work.
+See [feature status](docs/FEATURE_STATUS.md), [the current implementation plan](docs/IMPLEMENTATION_PLAN.md), [economy details](docs/TEN_COMMODITY_ECONOMY.md), and [the backlog](docs/BACKLOG.md) for scope and remaining work.
 
 ## Fleet and combat
 
