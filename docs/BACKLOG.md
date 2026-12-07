@@ -1,18 +1,30 @@
 # Star Tours — Version 1 Backlog
 
-Source of scope and acceptance criteria: [Version 1 Implementation Plan](VERSION_1_IMPLEMENTATION_PLAN.md).
+Current priorities and acceptance criteria: [Progression, Casino, and Ship Artwork Implementation Plan](IMPLEMENTATION_PLAN.md). The [original version-1 plan](VERSION_1_IMPLEMENTATION_PLAN.md) is historical context.
 
 Work in order. Split tasks further when coding reveals a useful independent deliverable. SQLite is now the version 1 database. Checked tasks are verified; unchecked tasks may have partial foundations. See README for the local-only milestone limitations.
 
-Updated: December 4, 2026. Core navigation, multiplayer, trading, map controls, bargaining personalities, expanded planet names, and quick reset are implemented. Generation 5 adds ten commodities, real production/consumption, local bulletins, and private market records. Both builds and 188 backend / 54 client tests pass; the last reported browser success predates the latest expansion. Current priority is user playtesting and adjustments. Release preparation remains paused.
+Updated: December 6, 2026. Navigation, ten-commodity trading, multiplayer, eight hulls, Terra banking/outfitting, and fleet combat are implemented. The Fleet & Bank table/help/readability pass is merged. Next work is the progression rebalance, a Terra casino, and a realistic replacement for all eight ship illustrations. Historical test counts below are snapshots; current CI is authoritative.
+
+## Current development cycle
+
+- [ ] E1 Reproducible progression model with discovery, expenses, and active-time measurements.
+- [ ] E2 Market scales and proportionate solo production/consumption/background replenishment.
+- [ ] E3 Rebalanced hull earning power and travel energy; target first purchased hull in 30-60 active minutes.
+- [ ] E4 70% hull trade-in preview/settlement with lossless supplies and working-capital visibility.
+- [ ] E5 Versioned balance migration, starting funds targeted at 15,000 CR, and regression verification.
+- [ ] C1-C3 Terra casino: declared odds, server randomness, atomic receipt/ledger, and clear local review/results.
+- [ ] A1 Independently designed, more realistic SVG illustrations for all eight hulls, with contact-sheet comparison and cockpit integration.
+- [ ] P1 Integrated playtesting against the progression targets without relying on casino wins.
+
 
 ## M0 — Bootstrap
 
-- [ ] ST-001 Initialize Git, ignore rules, pinned SDK, compatible Node, and solution. Git/solution/.NET pin are done; update cached frontend dependencies before public release.
+- [x] ST-001 Initialize Git, ignore rules, pinned SDK, compatible Node, and solution. Public MIT repository and dependency refresh are complete.
 - [x] ST-002 Create Domain, Application, Infrastructure, Web, and test projects.
 - [x] ST-003 Create Angular client and serve its production build from Web. Angular production build passes; the rendered browser journey passed in the user’s PowerShell environment.
 - [x] ST-004 Add SQLite persistence and migrations. Parameterized SQLite migrations and multi-user storage are implemented and tested; EF Core is optional future integration. Docker is not required.
-- [ ] ST-005 Verify liveness/readiness and build/test CI end to end. Liveness/readiness HTTP checks passed in the browser journey; GitHub workflow execution remains pending.
+- [x] ST-005 Verify liveness/readiness and build/test CI end to end. GitHub build, audit, backend/client tests, and rendered browser workflows have passed.
 
 ## M1 — Explore
 
@@ -80,7 +92,7 @@ Games run indefinitely until an administrator resets them through the CLI. Reset
 
 ## Later candidates
 
-Combat and piracy; NPC traders; contracts; corporations; colonies; territorial control; shared chat; seasonal universes. Prioritize only after feedback from the version 1 friends group.
+Contracts, corporations, colonies, territorial control, ground combat, shared chat, and seasonal universes. Ship combat and NPC encounters are already implemented; the current cycle prioritizes progression, the casino, and artwork.
 
 ## Planet landing change
 

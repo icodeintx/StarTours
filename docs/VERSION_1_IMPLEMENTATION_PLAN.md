@@ -1,4 +1,6 @@
-# Star Tours — Version 1 Implementation Plan
+# Star Tours — Version 1 Implementation Plan (Historical)
+
+> Superseded for current development priorities by the [Progression, Casino, and Ship Artwork Implementation Plan](IMPLEMENTATION_PLAN.md), dated December 6, 2026. The original scope and counts below describe an earlier build; combat, eight ships, and Terra fleet services have since been implemented. See [feature status](FEATURE_STATUS.md) for current behavior.
 
 Status: navigation, trading/bargaining, admin CLI, and M3 progression implemented with invitation-only accounts and shared markets; M4 SignalR updates, presence, and reconnect reconciliation implemented; core browser journey passed; incremental map delivery implemented; M5 polish and economy tuning next
 Date: December 3, 2026
